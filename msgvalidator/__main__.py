@@ -30,6 +30,8 @@ def main(argv=None) -> int:
     c.add_argument("--json", help="uložit JSON report do souboru")
     c.add_argument("--info", action="store_true", help="zobrazit i informativní nálezy")
     c.add_argument("--pdf", help="uložit tiskovou sestavu faktury (PDF; .html = jen tisková HTML)")
+    c.add_argument("--layout", default="default", choices=["default", "orion"],
+                   help="vzhled tiskové sestavy: default | orion (jako PDF export z portálu ORION)")
     c.add_argument("--ubl", help="uložit virtuální UBL (EDIFACT / ORION → Peppol UBL) do souboru")
     c.add_argument("--no-rules", action="store_true", help="u EDIFACT / ORION nespouštět oficiální pravidla nad virtuálním UBL")
     c.add_argument("--lang", default="cs", choices=["cs", "en"], help="jazyk výstupu (cs / en)")
@@ -123,7 +125,7 @@ def main(argv=None) -> int:
             print(f"\nHTML report: {args.html}")
         if args.pdf:
             from .report import printout
-            page = printout.for_report(rep, args.lang)
+            page = printout.for_report(rep, args.lang, args.layout)
             if page is None:
                 print("\nTiskovou sestavu nelze vytvořit (chybí sémantický model).")
             elif args.pdf.lower().endswith((".html", ".htm")):

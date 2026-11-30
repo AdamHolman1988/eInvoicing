@@ -120,12 +120,14 @@ class Handler(BaseHTTPRequestHandler):
             if xml is None:
                 return self._send(404, "Pro tento soubor se virtuální UBL negeneruje.", "text/plain; charset=utf-8")
             return self._send(200, xml, "application/xml")
-        if self.path in ("/api/print", "/api/pdf"):
+        route, _, query = self.path.partition("?")
+        if route in ("/api/print", "/api/pdf"):
             from ..report import printout
-            page = printout.for_report(rep, self.lang)
+            layout = urllib.parse.parse_qs(query).get("layout", ["default"])[0]
+            page = printout.for_report(rep, self.lang, layout if layout in printout.LAYOUTS else "default")
             if page is None:
                 return self._send(404, "Z tohoto souboru nelze sestavit fakturu (chybí sémantický model).", "text/plain; charset=utf-8")
-            if self.path == "/api/print":
+            if route == "/api/print":
                 return self._send(200, page)
             try:
                 return self._send(200, printout.to_pdf(page), "application/pdf")
