@@ -34,6 +34,7 @@ NS = {"s": S, "in": IN, "rep": REP, "svrl": SVRL}
 BUILTIN = {
     "peppol": "Peppol BIS 3.0 + EN 16931 (CEN 1.3.17, Peppol 3.0.21) + SK CIUS 1.13",
     "xrechnung": "KoSIT XRechnung 3.0.2 (oficiální konfigurace KoSIT)",
+    "facturx": "ZUGFeRD 2.5.2 / Factur-X 1.09.2 (oficiální XSD + Schematron FNFE-MPE, profily MINIMUM–EXTENDED)",
 }
 
 

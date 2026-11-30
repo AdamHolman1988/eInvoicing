@@ -15,5 +15,18 @@
  "kosit-xrechnung": {
   "version": "v2026-08-31",
   "url": "https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/download/v2026-08-31/xrechnung-3.0.2-validator-configuration-2026-08-31.zip"
+ },
+ "facturx": {
+  "version": "1.09.2",
+  "zugferd": "2.5.2",
+  "fnfe": "https://github.com/fnfempe/France_RFE/archive/97ba0f3d4ef2abed5780e9490d5c3a2be832ab1d.zip",
+  "akretion": "https://files.pythonhosted.org/packages/20/16/0f86704c7f02944a7044c3d421d38c530794348c4ac78a0b4df52ae017bb/factur_x-7.10-py3-none-any.whl",
+  "profiles": {
+   "MINIMUM": "1.09 (akretion factur-x 7.10)",
+   "BASIC": "1.09 (akretion factur-x 7.10)",
+   "BASICWL": "1.09.2 (FNFE)",
+   "EN16931": "1.09.2 (FNFE)",
+   "EXTENDED": "1.09.2 (FNFE)"
+  }
  }
 }
