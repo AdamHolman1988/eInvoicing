@@ -76,7 +76,8 @@ def rules_findings(result) -> tuple[list[Finding], dict]:
     return out, info
 
 
-TARGETS = {"peppol": "Peppol BIS 3.0 / EN 16931", "xrechnung": "XRechnung 3.0 (DE)"}
+TARGETS = {"peppol": "Peppol BIS 3.0 / EN 16931", "xrechnung": "XRechnung 3.0 (DE)",
+           "facturx": "ZUGFeRD 2.5 / Factur-X 1.09"}
 XRECHNUNG_ID = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
 UBL_CBC = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
 CII_RAM = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"
@@ -111,7 +112,11 @@ def _own_target(data: bytes) -> str:
         return "peppol"
     ids = root.findtext(f"{{{UBL_CBC}}}CustomizationID") or root.findtext(
         f"{{{CII_RSM}}}ExchangedDocumentContext/{{{CII_RAM}}}GuidelineSpecifiedDocumentContextParameter/{{{CII_RAM}}}ID") or ""
-    return "xrechnung" if "xrechnung_3" in ids else "peppol"
+    if "xrechnung_3" in ids:
+        return "xrechnung"
+    if root.tag == f"{{{CII_RSM}}}CrossIndustryInvoice" and ("factur-x.eu:" in ids.lower() or "zugferd.de:" in ids.lower()):
+        return "facturx"
+    return "peppol"
 
 
 def _as_target(data: bytes, target: str) -> bytes:
@@ -137,6 +142,10 @@ def native_rules(data: bytes, filename: str, targets: list[str]) -> tuple[list[F
             doc = _as_target(data, t)
             note = ("Dokument se k XRechnung nehlásí – kontrola „co kdyby“: identifikátor specifikace (BT-24) "
                     "dočasně nastaven na XRechnung 3.0, ostatní obsah beze změny.")
+        elif own == "facturx" and t == "peppol":
+            note = ("Dokument je ZUGFeRD / Factur-X – kontrola „co kdyby“ podle EN 16931 / Peppol (cílový profil). "
+                    "Profily MINIMUM, BASIC WL a EXTENDED nejsou plně podle EN 16931, nálezy zde ukazují, "
+                    "co by bylo potřeba pro cílový formát.")
         findings, info = rules_findings(kosit.validate(doc, t, filename or "document.xml"))
         for f in findings:
             f.profiles = [TARGETS.get(t, t)]

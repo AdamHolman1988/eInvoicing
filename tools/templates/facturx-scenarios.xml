@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- MsgValidator – KoSIT scenario configuration for ZUGFeRD / Factur-X (CII), one scenario per profile.
+     Artefacts: FNFE-MPE official XSD + Schematron (XSLT) per profile, see VERSIONS.json ("facturx").
+     The French CTC rules (BR-FR-Flux2) are deliberately not included – they apply only to the French mandate. -->
+<scenarios xmlns="http://www.xoev.de/de/validator/framework/1/scenarios" frameworkVersion="1.0.0">
+  <name>MsgValidator – ZUGFeRD @ZUGFERD@ / Factur-X @FACTURX@</name>
+  <author>MsgValidator</author>
+  <date>@DATE@</date>
+  <description><p>ZUGFeRD / Factur-X profiles MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED – official FNFE-MPE XSD and Schematron.</p></description>
+@SCENARIOS@
+  <noScenarioReport>
+    <resource><name>KoSIT default report</name><location>resources/default-report.xsl</location></resource>
+  </noScenarioReport>
+</scenarios>

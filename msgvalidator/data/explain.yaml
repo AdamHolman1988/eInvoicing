@@ -14,6 +14,12 @@ severity:
     en: "For your overview only (what was converted, what was computed). No action needed."
 
 rules:
+  - match: "FX-SCH-A-*"
+    cs: "ZUGFeRD / Factur-X: hodnota není v povoleném číselníku (kód měrné jednotky, schemeID, důvod slevy, typ dokladu …). Pravidla jsou podle ZUGFeRD 2.5.2 / Factur-X 1.09.2 s aktuálními číselníky – starší faktury (2.0/2.1) tu často narazí na kódy, které se mezitím změnily. Opravte kód podle číselníku v dokumentaci ZUGFeRD."
+    en: "ZUGFeRD / Factur-X: the value is not in the allowed code list (unit code, schemeID, allowance reason, document type …). Rules are ZUGFeRD 2.5.2 / Factur-X 1.09.2 with current code lists – older invoices (2.0/2.1) often hit codes that have changed since. Fix the code according to the ZUGFeRD code lists."
+  - match: "BR-FXEXT-*"
+    cs: "Pravidlo profilu ZUGFeRD / Factur-X EXTENDED (rozšíření nad EN 16931, např. součty, DPH, podřádky). Porušení znamená, že faktura není platná EXTENDED – příjemce s ověřením ji může odmítnout."
+    en: "A ZUGFeRD / Factur-X EXTENDED profile rule (extension over EN 16931, e.g. totals, VAT, sub-lines). A violation means the invoice is not valid EXTENDED – a validating receiver may reject it."
   - match: SK-CIUS-BT-33
     cs: "Chybí údaj o zápisu v obchodním registru (právní forma, soud, oddíl, vložka). Podle § 3a Obchodného zákonníka ho musí mít každá obchodní listina firmy zapsané v OR – u s.r.o. nebo a.s. je to tedy reálná povinnost, ne doporučení. V UBL patří do PartyLegalEntity/CompanyLegalForm, např. „Zapísaná v OR OS Bratislava I, oddiel Sro, vložka č. 1234/B“."
     en: "The commercial register entry (legal form, court, section, file number) is missing. Under § 3a of the Slovak Commercial Code every business document of a registered company must contain it – for an s.r.o. / a.s. it is a real obligation. In UBL: PartyLegalEntity/CompanyLegalForm."

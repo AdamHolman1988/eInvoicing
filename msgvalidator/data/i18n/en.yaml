@@ -1145,3 +1145,9 @@ Z tohoto souboru nelze sestavit fakturu (chybí sémantický model).: No invoice
 'PDF faktura:': 'PDF invoice:'
 Co to znamená?: What does it mean?
 Jak číst výsledek?: How to read the result?
+? Dokument je ZUGFeRD / Factur-X – kontrola „co kdyby“ podle EN 16931 / Peppol (cílový profil). Profily MINIMUM, BASIC WL
+  a EXTENDED nejsou plně podle EN 16931, nálezy zde ukazují, co by bylo potřeba pro cílový formát.
+: The document is ZUGFeRD / Factur-X – “what if” check against EN 16931 / Peppol (target profile). The MINIMUM, BASIC WL and
+  EXTENDED profiles are not fully EN 16931, the findings here show what the target format would require.
+ZUGFeRD 2.5.2 / Factur-X 1.09.2 (oficiální XSD + Schematron FNFE-MPE, profily MINIMUM–EXTENDED): ZUGFeRD 2.5.2 / Factur-X
+  1.09.2 (official FNFE-MPE XSD + Schematron, profiles MINIMUM–EXTENDED)
