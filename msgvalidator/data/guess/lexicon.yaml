@@ -85,7 +85,7 @@ document:
          rechnungsdatum, belegdatum, datumdokladu, dokladdatum, issue, data]
   BT-3: [typdokladu, druhdokladu, typfaktury, doctype, documenttype, invoicetype, invoicetypecode, belegart, rechnungsart, typ]
   BT-5: [mena, menadokladu, currency, currencycode, documentcurrency, documentcurrencycode, waehrung, wahrung, curr, mena_kod, divisa]
-  BT-7: [duzp, datumduzp, datumzdanitelnehoplneni, datumuskutecneniplneni, taxpointdate, taxpoint, leistungsdatum, dzp]
+  BT-7: [duzp, datumduzp, datumzdanitelnehoplneni, datumuskutecneniplneni, taxpointdate, taxpoint, leistungsdatum, dzp, salesdate, datumprodeje]
   BT-9: [datumsplatnosti, splatnost, splatno, duedate, paymentduedate, faelligkeit, faelligkeitsdatum, zahlungsziel, datumsplatnost, datascadenzapagamento, invoicepaymentduedate]
   BT-10: [buyerreference, referencekupujiciho, leitwegid, referenceodberatele]
   BT-12: [smlouva, cislosmlouvy, zmluva, cislozmluvy, contract, contractno, contractnumber, vertrag, vertragsnummer]

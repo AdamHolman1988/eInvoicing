@@ -370,11 +370,21 @@ def to_pdf(html_text: str, timeout: int = 60) -> bytes:
         return out.read_bytes()
 
 
-def for_report(rep, lang: str = "cs") -> str | None:
-    """Print HTML of the first message of a validation report that has a semantic model."""
+LAYOUTS = ("default", "orion")
+
+
+def for_report(rep, lang: str = "cs", layout: str = "default") -> str | None:
+    """Print HTML of the first message of a validation report that has a semantic model.
+
+    layout: "default" (MsgValidator tisková sestava) or "orion" (look of the ORION portal PDF export)."""
     from .. import __version__
     m = next((m for m in rep.messages if m.semantic), None)
     if m is None:
         return None
-    return render(m.semantic, lang, source=f"{rep.filename} ({m.semantic.source_format})" if getattr(rep, "filename", None)
+    if layout == "orion":
+        from .printout_orion import render as render_orion
+        fn = render_orion
+    else:
+        fn = render
+    return fn(m.semantic, lang, source=f"{rep.filename} ({m.semantic.source_format})" if getattr(rep, "filename", None)
                   else m.semantic.source_format, footer=f"MsgValidator {__version__}")
