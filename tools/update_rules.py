@@ -90,6 +90,7 @@ def build_facturx(cache: pathlib.Path, default_report: pathlib.Path) -> None:
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_bytes(az.read(n))
     shutil.copy(default_report, res / "default-report.xsl")
+    shutil.copy(ROOT / "tools" / "templates" / "facturx-NOTICE.md", out / "NOTICE.md")
 
     scen = []
     for prof, (label, pred) in FX_PROFILES.items():
