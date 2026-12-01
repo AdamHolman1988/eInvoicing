@@ -1,0 +1,8 @@
+{
+  "id": "zugferd-en16931",
+  "name": "ZUGFeRD 2.5 / Factur-X – EN 16931 (COMFORT)",
+  "description": "Hybridní PDF faktura (DE/FR): jádro EN 16931 bez pravidel Peppol (BT-23, BT-34, BT-49 a BT-10 nepovinné). Oficiální pravidla FNFE-MPE (Factur-X 1.09.2 = ZUGFeRD 2.5.2, profil EN 16931) běží nad dokumentem jako CII – u jiných formátů nad teoretickým (virtuálním) CII.",
+  "extends": ["en16931"],
+  "rules": "facturx",
+  "requirements": {}
+}

@@ -63,6 +63,6 @@ def header(active: str, version: str, lang: str = "cs") -> str:
     return (f'<header class="mv-head"><img src="/assets/grit-logo-white.svg" alt="GRiT">'
             f'<div class="app">MsgValidator<small>e-fakturace · v{version}</small></div>'
             f'<nav>{link("/", "Kontrola souboru", "check")}{link("/mapper", "Mapování klienta", "mapper")}'
-            f'{link("/samples", "Vzory", "samples")}{link("/docs", "Dokumentace", "docs")}</nav>'
+            f'{link("/samples", "Vzorky / Samples", "samples")}{link("/docs", "Dokumentace", "docs")}</nav>'
             f'<div class="mv-langs">{langs}</div>'
             f'<button class="mv-theme" id="mvTheme" type="button" aria-label="Přepnout světlý / tmavý režim"></button></header>')

@@ -4,7 +4,7 @@ DOCS = {
 "cs": """
 <h1>Jak to funguje</h1>
 <p class="lead">MsgValidator zkontroluje fakturu ve formátu klienta a řekne, co chybí pro zvolený standard
-(Peppol, SK CIUS, XRechnung) nebo odběratele (Billa, COOP, Lidl …). Vše běží lokálně, soubor nikam neodchází.</p>
+(Peppol, SK CIUS, XRechnung, ZUGFeRD) nebo odběratele (Billa, COOP, Lidl …). Vše běží lokálně, soubor nikam neodchází.</p>
 
 <h2>1. Kontrola souboru</h2>
 <ol>
@@ -44,7 +44,7 @@ UBL 2.1 · CII · Peppol obálka (SBDH) · PDF se ZUGFeRD / Factur-X · jiné XM
 <p>XML, které validátor nezná a pro které ještě není mapování klienta, se zkontroluje podle <b>odhadu</b>: údaje faktury se přiřadí podle názvů polí (CZ / SK / EN / DE / IT), nadřazených prvků (dodavatel, odběratel, místo dodání, řádky, rekapitulace DPH) a tvaru hodnot (datum, IBAN, IČ DPH, GLN / EAN s kontrolní číslicí, měna, sazba). Report je označený <b>ODHAD</b> a u každého údaje ukazuje jistotu a důvod. Chybějící povinné údaje se hlásí jen jako varování (odhad nepozná, jestli údaj ve formátu není, nebo má nečekaný název). Soubor, který nevypadá jako faktura, se neodhaduje.</p>
 <p>Editor <i>Mapování klienta</i> se otevře předvyplněný odhadem – stačí opravit, pojmenovat a uložit; tím se z odhadu stane naučený formát. Z příkazové řádky: <code>MsgValidator.exe guess soubor.xml -o navrh.yaml</code>.</p>
 <h2>Vzory dokladů</h2>
-<p>Záložka <b>Vzory</b> stáhne vzorový doklad zvoleného typu (faktura, dobropis, opravná, zálohová, self-billing, PDP, dodání do EU, slevy a přirážky, dílčí) jako UBL, CII, UBL v Peppol obálce nebo Factur-X PDF. Data jsou fiktivní, každý vzor projde oficiálními pravidly.</p>
+<p>Záložka <b>Vzorky / Samples</b> stáhne vzorový doklad zvoleného typu (faktura, dobropis, opravná, zálohová, self-billing, PDP, dodání do EU, slevy a přirážky, dílčí) jako UBL, CII, UBL v Peppol obálce nebo Factur-X PDF. Data jsou fiktivní, každý vzor projde oficiálními pravidly.</p>
 
 <h2>5. Mapování klienta</h2>
 <p>Když klient posílá údaje v jiných polích, než je standard, nebo formát validátor nezná:</p>
@@ -64,6 +64,7 @@ Mapování se ukládají do <code>%APPDATA%\\MsgValidator\\mapovani</code>.</p>
  <li><b>HTML report</b> – výsledek do souboru (pro klienta nebo kolegu).</li>
  <li><b>JSON</b> – strojový výstup.</li>
  <li><b>Virtuální UBL</b> – zdroj převedený do Peppol UBL (nad ním běží oficiální pravidla).</li>
+ <li><b>Virtuální CII (ZUGFeRD)</b> – teoretické mapování: zdroj převedený do ZUGFeRD / Factur-X (profil EN 16931). Vzniká, když je zaškrtnutý standard ZUGFeRD.</li>
  <li><b>Vložené XML</b> – XML faktury vytažené z PDF.</li>
 </ul>
 
@@ -77,7 +78,7 @@ Mapování se ukládají do <code>%APPDATA%\\MsgValidator\\mapovani</code>.</p>
 "en": """
 <h1>How it works</h1>
 <p class="lead">MsgValidator checks an invoice in the client’s format and tells you what is missing for the chosen standard
-(Peppol, SK CIUS, XRechnung) or buyer (Billa, COOP, Lidl …). Everything runs locally; the file never leaves your computer.</p>
+(Peppol, SK CIUS, XRechnung, ZUGFeRD) or buyer (Billa, COOP, Lidl …). Everything runs locally; the file never leaves your computer.</p>
 
 <h2>1. Check a file</h2>
 <ol>
@@ -137,6 +138,7 @@ Mappings are stored in <code>%APPDATA%\\MsgValidator\\mapovani</code>.</p>
  <li><b>HTML report</b> – the result as a file (for the client or a colleague).</li>
  <li><b>JSON</b> – machine-readable output.</li>
  <li><b>Virtual UBL</b> – the source converted to Peppol UBL (the official rules run on it).</li>
+ <li><b>Virtual CII (ZUGFeRD)</b> – theoretical mapping: the source converted to ZUGFeRD / Factur-X (profile EN 16931). Produced when the ZUGFeRD standard is ticked.</li>
  <li><b>Embedded XML</b> – invoice XML extracted from a PDF.</li>
 </ul>
 

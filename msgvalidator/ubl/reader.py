@@ -65,7 +65,7 @@ def _value(bt, node, tree) -> Value | None:
     if isinstance(node, etree._Element):
         text = (node.text or "").strip()
         line = node.sourceline
-        scheme = node.get("schemeID")
+        scheme = node.get("schemeID") or node.get("listID")  # listID: BT-158 item classification
         path = tree.getpath(node)
     else:  # attribute / text result
         text = str(node).strip()

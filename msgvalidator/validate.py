@@ -30,6 +30,7 @@ class MessageResult:
     rules: list[Finding] = field(default_factory=list)  # KoSIT / Schematron findings
     rules_info: dict | None = None  # repository, scenario, accepted, steps
     virtual_xml: bytes | None = None  # EDIFACT → virtual UBL used for the rules
+    virtual_cii: bytes | None = None  # theoretical ZUGFeRD / Factur-X CII (target profile ZUGFeRD)
     guess: dict | None = None  # unknown format read by a GUESSED mapping (msgvalidator/guess): proposals, groups
 
 
@@ -79,6 +80,7 @@ def rules_findings(result) -> tuple[list[Finding], dict]:
 TARGETS = {"peppol": "Peppol BIS 3.0 / EN 16931", "xrechnung": "XRechnung 3.0 (DE)",
            "facturx": "ZUGFeRD 2.5 / Factur-X 1.09"}
 XRECHNUNG_ID = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
+FACTURX_EN16931_ID = "urn:cen.eu:en16931:2017"  # ZUGFeRD 2.x / Factur-X profile EN 16931 (COMFORT)
 UBL_CBC = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
 CII_RAM = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"
 CII_RSM = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"
@@ -97,7 +99,7 @@ def rule_targets(profiles, forced: str | None = None) -> list[str]:
 
 def _combine_runs(runs: list[dict]) -> tuple[list[Finding], dict]:
     findings = merge([f for r in runs for f in r["findings"]])
-    info = {"runs": [{k: v for k, v in r.items() if k != "findings"} for r in runs],
+    info = {"runs": [{k: v for k, v in r.items() if k not in ("findings", "virtual")} for r in runs],
             "accepted": all(r["accepted"] for r in runs),
             "repository": runs[0]["repository"], "scenario": runs[0]["scenario"], "steps": runs[0]["steps"], "warn_steps": runs[0].get("warn_steps", [])}
     return findings, info
@@ -128,17 +130,44 @@ def _as_target(data: bytes, target: str) -> bytes:
         el = root.find(f"{{{CII_RSM}}}ExchangedDocumentContext/{{{CII_RAM}}}GuidelineSpecifiedDocumentContextParameter/{{{CII_RAM}}}ID")
     if el is not None and target == "xrechnung":
         el.text = XRECHNUNG_ID
+    elif el is not None and target == "facturx":
+        el.text = FACTURX_EN16931_ID
     return etree.tostring(root, xml_declaration=True, encoding="UTF-8")
+
+
+def _ubl_as_facturx(data: bytes) -> dict:
+    """UBL input, ZUGFeRD target: UBL → BT model → theoretical CII → Factur-X rules."""
+    from .ubl.reader import read
+    try:
+        sem = read(data)
+    except Exception as ex:
+        f = Finding("warning", "UBL-READ", f"UBL nelze převést na BT model, ZUGFeRD kontrola přeskočena: {ex}",
+                    profiles=[TARGETS["facturx"]])
+        return {"target": "facturx", "label": TARGETS["facturx"], "note": None, "repository": "facturx",
+                "scenario": None, "accepted": False, "steps": [], "warn_steps": [], "findings": [f]}
+    findings, info, vxml = virtual_rules_findings(sem, "facturx")
+    return {"target": "facturx", "label": TARGETS["facturx"], **info, "findings": findings,
+            "virtual": {"syntax": "CII", "xml": vxml},
+            "note": ("Dokument je UBL – teoretické mapování na ZUGFeRD / Factur-X: UBL převedeno přes BT model na CII "
+                     "(profil EN 16931 / COMFORT) a zkontrolováno oficiálními pravidly FNFE-MPE.")}
 
 
 def native_rules(data: bytes, filename: str, targets: list[str]) -> tuple[list[Finding], dict]:
     """UBL / CII as delivered: the rules of the standard it declares, plus 'what if' runs for other targets."""
     from .xmlval import kosit
     own = _own_target(data)
+    is_cii = b"CrossIndustryInvoice" in data[:4000]
     runs = []
     for t in [own] + [x for x in targets if x != own]:
         doc, note = data, None
-        if t != own and t == "xrechnung":
+        if t != own and t == "facturx" and not is_cii:
+            runs.append(_ubl_as_facturx(data))
+            continue
+        if t != own and t == "facturx":
+            doc = _as_target(data, t)
+            note = ("Dokument se k ZUGFeRD / Factur-X nehlásí – kontrola „co kdyby“: identifikátor specifikace (BT-24) "
+                    f"dočasně nastaven na {FACTURX_EN16931_ID} (profil EN 16931 / COMFORT), ostatní obsah beze změny.")
+        elif t != own and t == "xrechnung":
             doc = _as_target(data, t)
             note = ("Dokument se k XRechnung nehlásí – kontrola „co kdyby“: identifikátor specifikace (BT-24) "
                     "dočasně nastaven na XRechnung 3.0, ostatní obsah beze změny.")
@@ -150,7 +179,9 @@ def native_rules(data: bytes, filename: str, targets: list[str]) -> tuple[list[F
         for f in findings:
             f.profiles = [TARGETS.get(t, t)]
         runs.append({"target": t, "label": TARGETS.get(t, t), "note": note, **info, "findings": findings})
-    return _combine_runs(runs)
+    findings, info = _combine_runs(runs)
+    info["virtual_cii"] = next((r["virtual"]["xml"] for r in runs if r.get("virtual")), None)
+    return findings, info
 
 
 def virtual_rules_findings(sem, rules_repo: str = "peppol"):
@@ -158,20 +189,27 @@ def virtual_rules_findings(sem, rules_repo: str = "peppol"):
     from .ubl.writer import provenance_for, write
     from .xmlval import kosit
     from .xmlval.paths import readable
-    if rules_repo == "xrechnung":
+    target_id = {"xrechnung": XRECHNUNG_ID, "facturx": FACTURX_EN16931_ID}.get(rules_repo)
+    if target_id:
         import dataclasses
         from .semantic.model import Value
         doc = dataclasses.replace(sem.document, values={
-            **sem.document.values, "BT-24": [Value("BT-24", XRECHNUNG_ID, how="const", note="Doplní konverze (XRechnung).")]})
+            **sem.document.values, "BT-24": [Value("BT-24", target_id, how="const",
+                                                   note=f"Doplní konverze ({TARGETS.get(rules_repo, rules_repo)}).")]})
         sem = dataclasses.replace(sem, document=doc)
-    vdoc = write(sem)
-    result = kosit.validate(vdoc.xml, rules_repo, "virtual-ubl.xml")
+    if rules_repo == "facturx":
+        # ZUGFeRD / Factur-X is CII only: the "theoretical mapping" of the source format is a virtual CII
+        from .cii.writer import write_virtual
+        vdoc, syntax = write_virtual(sem), "CII"
+    else:
+        vdoc, syntax = write(sem), "UBL"
+    result = kosit.validate(vdoc.xml, rules_repo, f"virtual-{syntax.lower()}.xml")
     out = []
     for m in result.messages:
         prov = provenance_for(vdoc, m.line)
         bt, val = prov if prov else (None, None)
         where = readable(m.xpath)
-        hint = f"virtuální UBL: {where}" + (f" · {bt}" if bt else "")
+        hint = f"virtuální {syntax}" + (f": {where}" if where else "") + (f" · {bt}" if bt else "")
         if val is not None and val.how in ("derived", "ambiguous", "const"):
             hint += f" · hodnota '{val.value}' je odvozená konverzí"
         sev = LEVEL.get(m.level, "error")
@@ -181,8 +219,8 @@ def virtual_rules_findings(sem, rules_repo: str = "peppol"):
                            line=val.line if val is not None else None,
                            segment=val.segment if val is not None else None, hint=hint,
                            profiles=[TARGETS.get(rules_repo, rules_repo)]))
-    out += [Finding("info", "UBL-CONVERSION", n, profiles=[TARGETS.get(rules_repo, rules_repo)]) for n in vdoc.notes]
-    info = {"repository": result.repository, "scenario": f"virtuální UBL {vdoc.kind} → {result.scenario}",
+    out += [Finding("info", f"{syntax}-CONVERSION", n, profiles=[TARGETS.get(rules_repo, rules_repo)]) for n in vdoc.notes]
+    info = {"repository": result.repository, "scenario": f"virtuální {syntax} {vdoc.kind} → {result.scenario}",
             # ignoring findings caused only by anonymised test values
             "accepted": result.accepted or not any(f.severity == "error" for f in out),
             "steps": result.steps, "warn_steps": result.warn_steps}
@@ -193,9 +231,18 @@ def virtual_rules_all(sem, targets: list[str]):
     runs, xml = [], None
     for t in targets:
         findings, info, vxml = virtual_rules_findings(sem, t)
-        xml = xml or vxml
-        runs.append({"target": t, "label": TARGETS.get(t, t), "note": None, **info, "findings": findings})
+        note = None
+        if t == "facturx":
+            note = ("Teoretické mapování na ZUGFeRD / Factur-X: zdrojová zpráva převedena na CII (profil EN 16931 / COMFORT) "
+                    "a zkontrolována oficiálními pravidly FNFE-MPE. Nálezy ukazují, co by chybělo nebo neplatilo, "
+                    "kdyby se z této zprávy generovalo ZUGFeRD PDF.")
+        else:
+            xml = xml or vxml  # "Virtuální UBL" download keeps the UBL when both are produced
+        runs.append({"target": t, "label": TARGETS.get(t, t), "note": note, **info, "findings": findings,
+                     "virtual": {"syntax": "CII" if t == "facturx" else "UBL", "xml": vxml}})
+    xml = xml or (runs[0]["virtual"]["xml"] if runs else None)
     findings, info = _combine_runs(runs)
+    info["virtual_cii"] = next((r["virtual"]["xml"] for r in runs if r["virtual"]["syntax"] == "CII"), None)
     return findings, info, xml
 
 
@@ -219,6 +266,7 @@ def validate(data: bytes, filename: str = "", profile_ids: list[str] | None = No
     if det.family in ("XML-UBL", "XML-CII"):
         res = MessageResult("1", det.label, [], None, [], {})
         res.rules, res.rules_info = native_rules(data, filename, targets)
+        res.virtual_cii = res.rules_info.pop("virtual_cii", None)
         try:
             if det.family == "XML-UBL":
                 from .ubl.reader import read
@@ -291,6 +339,9 @@ def _semantic_checks(res: MessageResult, sem: Semantic, rep: Report, targets: li
     res.gaps = combine(list(res.profiles.values()))
     if virtual_rules:
         res.rules, res.rules_info, res.virtual_xml = virtual_rules_all(sem, targets)
+        res.virtual_cii = res.rules_info.pop("virtual_cii", None)
+        if res.virtual_xml is res.virtual_cii:
+            res.virtual_xml = None  # only the ZUGFeRD target selected: no UBL was produced
 
 
 def _orion(data: bytes, det: Detection, rep: Report, targets: list[str], virtual_rules: bool) -> MessageResult:
