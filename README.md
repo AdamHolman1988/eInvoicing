@@ -10,7 +10,7 @@
 
 **Formáty:** EDIFACT INVOIC (D.96A, D.01B), ORION XML / TXT, EDITEL INHOUSE, SAP IDoc, UBL / CII, Peppol SBDH, PDF ZUGFeRD / Factur-X, neznámé XML (odhad mapování).
 
-**Cíle:** Peppol BIS 3.0, EN 16931, SK CIUS, XRechnung, ZUGFeRD 2.5.2 / Factur-X 1.09.2 (profily MINIMUM až EXTENDED) a retailer profily (GS1 SK FMCG, BILLA, COOP, Lidl).
+**Cíle:** Peppol BIS 3.0, EN 16931, SK CIUS, XRechnung, ZUGFeRD 2.5.2 / Factur-X 1.09.2 (profily MINIMUM až EXTENDED; ZUGFeRD i jako cílový standard – teoretické mapování libovolného vstupu na CII EN 16931) a retailer profily (GS1 SK FMCG, BILLA, COOP, Lidl).
 
 **Proč:**
 - konec dohadů „sedí tenhle vzorek na specifikaci?“ – odpověď za pár sekund, po jednotlivých BT
@@ -27,7 +27,7 @@
 
 **Formats:** EDIFACT INVOIC (D.96A, D.01B), ORION XML / TXT, EDITEL INHOUSE, SAP IDoc, UBL / CII, Peppol SBDH, PDF ZUGFeRD / Factur-X, unknown XML (mapping guess).
 
-**Targets:** Peppol BIS 3.0, EN 16931, SK CIUS, XRechnung, ZUGFeRD 2.5.2 / Factur-X 1.09.2 (profiles MINIMUM to EXTENDED) and retailer profiles (GS1 SK FMCG, BILLA, COOP, Lidl).
+**Targets:** Peppol BIS 3.0, EN 16931, SK CIUS, XRechnung, ZUGFeRD 2.5.2 / Factur-X 1.09.2 (profiles MINIMUM to EXTENDED; ZUGFeRD also as a target standard – theoretical mapping of any input to CII EN 16931) and retailer profiles (GS1 SK FMCG, BILLA, COOP, Lidl).
 
 **Why:**
 - no more guessing whether a sample matches the spec – answer in seconds, per business term

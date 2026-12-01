@@ -33,6 +33,7 @@ def main(argv=None) -> int:
     c.add_argument("--layout", default="default", choices=["default", "orion"],
                    help="vzhled tiskové sestavy: default | orion (jako PDF export z portálu ORION)")
     c.add_argument("--ubl", help="uložit virtuální UBL (EDIFACT / ORION → Peppol UBL) do souboru")
+    c.add_argument("--cii", help="uložit teoretické ZUGFeRD / Factur-X CII (s profilem zugferd-en16931) do souboru")
     c.add_argument("--no-rules", action="store_true", help="u EDIFACT / ORION nespouštět oficiální pravidla nad virtuálním UBL")
     c.add_argument("--lang", default="cs", choices=["cs", "en"], help="jazyk výstupu (cs / en)")
     c.add_argument("--rules", default=None,
@@ -119,6 +120,12 @@ def main(argv=None) -> int:
         localize(rep, args.lang)
         if args.ubl and rep.messages and rep.messages[0].virtual_xml:
             pathlib.Path(args.ubl).write_bytes(rep.messages[0].virtual_xml)
+        if args.cii:
+            cii = next((m.virtual_cii for m in rep.messages if m.virtual_cii), None)
+            if cii:
+                pathlib.Path(args.cii).write_bytes(cii)
+            else:
+                print("Teoretické CII nevzniklo – přidejte profil: -p zugferd-en16931")
         print(tr(text.render(rep, show_info=args.info), args.lang))
         if args.html:
             pathlib.Path(args.html).write_text(html.render(rep, args.lang), encoding="utf-8")

@@ -1151,3 +1151,33 @@ Jak číst výsledek?: How to read the result?
   EXTENDED profiles are not fully EN 16931, the findings here show what the target format would require.
 ZUGFeRD 2.5.2 / Factur-X 1.09.2 (oficiální XSD + Schematron FNFE-MPE, profily MINIMUM–EXTENDED): ZUGFeRD 2.5.2 / Factur-X
   1.09.2 (official FNFE-MPE XSD + Schematron, profiles MINIMUM–EXTENDED)
+(informativně – dokument neprošel XSD): (informative – the document failed the XSD)
+(profil EN 16931 / COMFORT), ostatní obsah beze změny.: (profile EN 16931 / COMFORT), all other content unchanged.
+(čistá cena + sleva).: (net price + discount).
+) – v CII dobropisu (381) se posílají kladné. Konverze otočí znaménka (: ) – a CII credit note (381) carries positive ones. The conversion flips the signs (
+': sleva z ceny (BT-147) bez hrubé ceny (BT-148) – konverze doplní hrubou cenu': ': price discount (BT-147) without gross price (BT-148) – the conversion adds the gross price'
+BT-116 základ DPH za sazbu: BT-116 VAT taxable amount for rate
+? BT-81 Payment means type code chybí – do virtuálního CII doplněn zástupný kód 1 (nedefinováno), aby šlo spustit pravidla. Skutečný kód je potřeba doplnit (viz gap analýza).
+: BT-81 Payment means type code is missing – placeholder code 1 (not defined) added to the virtual CII so the rules can run. The real code must be supplied (see gap analysis).
+? 'Dokument je UBL – teoretické mapování na ZUGFeRD / Factur-X: UBL převedeno přes BT model na CII (profil EN 16931 / COMFORT) a zkontrolováno oficiálními pravidly FNFE-MPE.'
+: 'The document is UBL – theoretical mapping to ZUGFeRD / Factur-X: UBL converted via the BT model to CII (profile EN 16931 / COMFORT) and checked with the official FNFE-MPE rules.'
+'Dokument se k ZUGFeRD / Factur-X nehlásí – kontrola „co kdyby“: identifikátor specifikace (BT-24) dočasně nastaven na': 'The document does not declare ZUGFeRD / Factur-X – ''what if'' check: specification identifier (BT-24) temporarily set to'
+Doplní konverze: Added by the conversion
+? 'Hybridní PDF faktura (DE/FR): jádro EN 16931 bez pravidel Peppol (BT-23, BT-34, BT-49 a BT-10 nepovinné). Oficiální pravidla FNFE-MPE (Factur-X 1.09.2 = ZUGFeRD 2.5.2, profil EN 16931) běží nad dokumentem jako CII – u jiných formátů nad teoretickým (virtuálním) CII.'
+: 'Hybrid PDF invoice (DE/FR): EN 16931 core without the Peppol rules (BT-23, BT-34, BT-49 and BT-10 optional). The official FNFE-MPE rules (Factur-X 1.09.2 = ZUGFeRD 2.5.2, profile EN 16931) run on the document as CII – for other formats on a theoretical (virtual) CII.'
+? Oficiální pravidlo BR-S-08 (resp. BR-Z-08, BR-E-08 …) vyžaduje, aby základ v rozpisu DPH byl součtem čistých částek řádků + příplatků − srážek dané kategorie a sazby. Chyba je v základu, ne nutně v částce DPH.
+: The official rule BR-S-08 (or BR-Z-08, BR-E-08 …) requires the taxable amount in the VAT breakdown to be the sum of line net amounts + charges − allowances of that category and rate. The error is in the taxable amount, not necessarily in the VAT amount.
+'Teoretické CII nevzniklo – přidejte profil: -p zugferd-en16931': 'No theoretical CII produced – add the profile: -p zugferd-en16931'
+Teoretické ZUGFeRD CII vzniká jen s cílovým profilem ZUGFeRD / Factur-X.: The theoretical ZUGFeRD CII is produced only with the ZUGFeRD / Factur-X target profile.
+? 'Teoretické mapování na ZUGFeRD / Factur-X: zdrojová zpráva převedena na CII (profil EN 16931 / COMFORT) a zkontrolována oficiálními pravidly FNFE-MPE. Nálezy ukazují, co by chybělo nebo neplatilo, kdyby se z této zprávy generovalo ZUGFeRD PDF.'
+: 'Theoretical mapping to ZUGFeRD / Factur-X: the source message converted to CII (profile EN 16931 / COMFORT) and checked with the official FNFE-MPE rules. The findings show what would be missing or invalid if a ZUGFeRD PDF were generated from this message.'
+'Teoretické mapování: zdroj převedený do ZUGFeRD / Factur-X CII (profil EN 16931) – vzniká s cílovým profilem ZUGFeRD': 'Theoretical mapping: the source converted to ZUGFeRD / Factur-X CII (profile EN 16931) – produced with the ZUGFeRD target profile'
+'UBL nelze převést na BT model, ZUGFeRD kontrola přeskočena:': 'UBL cannot be converted to the BT model, ZUGFeRD check skipped:'
+Virtuální CII (ZUGFeRD): Virtual CII (ZUGFeRD)
+ZUGFeRD 2.5 / Factur-X – EN 16931 (COMFORT): ZUGFeRD 2.5 / Factur-X – EN 16931 (COMFORT)
+neodpovídá součtu řádků × sazba: does not match sum of lines × rate
+odpovídá součtu řádků × sazba: matches sum of lines × rate
+uložit teoretické ZUGFeRD / Factur-X CII (s profilem zugferd-en16931) do souboru: save the theoretical ZUGFeRD / Factur-X CII (with profile zugferd-en16931) to file
+virtuální CII: virtual CII
+'virtuální CII:': 'virtual CII:'
+≠ součet řádků a příplatků/srážek: ≠ sum of lines and charges/allowances

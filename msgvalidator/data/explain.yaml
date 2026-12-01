@@ -92,6 +92,12 @@ rules:
   - match: VAL-DECIMALS
     cs: "Částka má víc než 2 desetinná místa. Peppol dovoluje u částek jen 2 (jednotkové ceny mohou mít víc)."
     en: "The amount has more than 2 decimals. Peppol allows only 2 for amounts (unit prices may have more)."
+  - match: ARITH-VAT-BASE
+    cs: "Základ DPH v rozpisu (BT-116) nesedí se součtem řádků dané sazby. Typicky systém vystavitele vzal základ odjinud (jiný doklad, součet s jinou sazbou, neodečtené položky). Opravit ve zdroji – oficiální pravidla to odmítnou (BR-S-08 apod.)."
+    en: "The VAT taxable amount in the breakdown (BT-116) does not match the sum of lines with that rate. Typically the issuer's system took the base from elsewhere. Must be fixed at the source – the official rules reject it (BR-S-08 etc.)."
+  - match: CII-CONVERSION
+    cs: "Co konverze do teoretického ZUGFeRD / Factur-X CII doplnila nebo upravila (zástupné kódy, znaménka dobropisu …). Jen pro přehled."
+    en: "What the conversion into the theoretical ZUGFeRD / Factur-X CII added or adjusted (placeholder codes, credit note signs …). For your overview only."
   - match: "ARITH-*"
     cs: "Nesedí výpočet (řádky × ceny, součty, DPH). Příjemce ani účetní systém si to neopraví sám – je nutné opravit ve zdroji."
     en: "A calculation does not add up (lines × prices, totals, VAT). It must be fixed at the source."

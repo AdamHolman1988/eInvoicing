@@ -60,10 +60,23 @@ def _peppol() -> dict:
             "extends": [], "requirements": req}
 
 
+# Peppol BIS adds these on top of EN 16931 (BT-23 / BT-34 / BT-49 are 0..1 in the norm, BT-10 / BT-13 = R003)
+PEPPOL_ONLY = ("BT-23", "BT-34", "BT-49", "BT-10")
+
+
+def _en16931() -> dict:
+    """EN 16931 core without the Peppol extras – hidden base of ZUGFeRD / Factur-X (not offered as a target itself)."""
+    req = {bt: r for bt, r in _peppol()["requirements"].items() if bt not in PEPPOL_ONLY}
+    return {"id": "en16931", "name": "EN 16931", "description": "Jádro EN 16931 (kardinalita normy, bez pravidel Peppol).",
+            "extends": [], "requirements": req, "rules": "peppol"}
+
+
 @lru_cache(maxsize=None)
 def _raw(pid: str) -> dict:
     if pid == "peppol-bis3":
         return _peppol()
+    if pid == "en16931":
+        return _en16931()
     return json.loads(data_path("profiles", f"{pid}.json").read_text(encoding="utf-8"))
 
 

@@ -62,6 +62,7 @@ __HEADER__
       <button id="dlj" class="sec" disabled>JSON</button>
       <button id="dlx" class="sec" disabled title="XML faktury vytažené z PDF (ZUGFeRD / Factur-X) nebo z Peppol obálky, nebo ORION XML převedené z CCV XML">Vložené / převedené XML</button>
       <button id="dlu" class="sec" disabled title="Zdrojový formát převedený do Peppol UBL – nad ním běží oficiální pravidla">Virtuální UBL</button>
+      <button id="dlc" class="sec" disabled title="Teoretické mapování: zdroj převedený do ZUGFeRD / Factur-X CII (profil EN 16931) – vzniká s cílovým profilem ZUGFeRD">Virtuální CII (ZUGFeRD)</button>
     </div>
   </div>
 </div>
@@ -98,6 +99,7 @@ async function run(){
   document.getElementById('result').innerHTML=t; st.textContent='';
   showCta(r.headers.get('X-Mappable')==='1', r.headers.get('X-Family'), decodeURIComponent(r.headers.get('X-Client')||''));
   ['rerun','dl','dlp','dlo','dlj','dlu'].forEach(id=>document.getElementById(id).disabled=false);
+  document.getElementById('dlc').disabled=r.headers.get('X-Cii')!=='1';
   document.getElementById('dlx').disabled=!['PDF','XML-ORION-CCV','SBDH'].includes(r.headers.get('X-Family'));
   bindFilters();
 }
@@ -131,4 +133,5 @@ document.getElementById('dlo').onclick=()=>pdf('?layout=orion');
 document.getElementById('dlj').onclick=()=>download('/api/json','.json','application/json');
 document.getElementById('dlx').onclick=()=>download('/api/embedded','.xml','application/xml');
 document.getElementById('dlu').onclick=()=>download('/api/ubl','.ubl.xml','application/xml');
+document.getElementById('dlc').onclick=()=>download('/api/cii','.zugferd-cii.xml','application/xml');
 </script></body></html>"""

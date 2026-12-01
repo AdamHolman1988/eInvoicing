@@ -88,7 +88,7 @@ def _value(bt: str, node, tree, datatype: str | None) -> Value | None:
         iso = _date(text)
         raw, text = (text, iso) if iso != text else (None, text)
     return Value(bt, text, line=el.sourceline, segment=nice, raw=raw,
-                 scheme=el.get("schemeID") if attr is None else None, rule=path)
+                 scheme=(el.get("schemeID") or el.get("listID")) if attr is None else None, rule=path)
 
 
 def _label(bg: str, el, n: int, ns) -> str:

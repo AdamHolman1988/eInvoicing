@@ -70,7 +70,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, _page(page, "docs", self.lang, translate=False))
         if path == "/samples":
             page = DOCS_PAGE.replace("__DOCS__", samples_page.body(self.lang)).replace(
-                "__TITLE__", "Samples" if self.lang == "en" else "Vzory")
+                "__TITLE__", "Vzorky / Samples")
             return self._send(200, _page(page, "samples", self.lang, translate=False))
         if path == "/api/sample":
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
@@ -106,7 +106,8 @@ class Handler(BaseHTTPRequestHandler):
             mappable = fam == "XML" or (fam == "SAP-IDOC" and rep.detection.supported)
             mapped = next((m.label.split("mapování klienta ", 1)[1] for m in rep.messages if "mapování klienta " in m.label), "")
             return self._send(200, html_report.body(rep, self.lang), extra={
-                "X-Mappable": "1" if mappable else "0", "X-Family": fam, "X-Client": urllib.parse.quote(mapped)})
+                "X-Mappable": "1" if mappable else "0", "X-Family": fam,
+                "X-Cii": "1" if any(m.virtual_cii for m in rep.messages) else "0", "X-Client": urllib.parse.quote(mapped)})
         if self.path == "/api/report":
             fn = urllib.parse.quote(f"report_{name}.html")
             return self._send(200, html_report.render(rep, self.lang),
@@ -119,6 +120,12 @@ class Handler(BaseHTTPRequestHandler):
             xml = next((m.virtual_xml for m in rep.messages if m.virtual_xml), None)
             if xml is None:
                 return self._send(404, "Pro tento soubor se virtuální UBL negeneruje.", "text/plain; charset=utf-8")
+            return self._send(200, xml, "application/xml")
+        if self.path == "/api/cii":
+            xml = next((m.virtual_cii for m in rep.messages if m.virtual_cii), None)
+            if xml is None:
+                return self._send(404, "Teoretické ZUGFeRD CII vzniká jen s cílovým profilem ZUGFeRD / Factur-X.",
+                                  "text/plain; charset=utf-8")
             return self._send(200, xml, "application/xml")
         route, _, query = self.path.partition("?")
         if route in ("/api/print", "/api/pdf"):

@@ -240,4 +240,32 @@ def _validate(repo: Repository, data: bytes, name: str) -> Result:
             line = int(m.get("lineNumber")) if m.get("lineNumber") else _line_of(tree, m.get("xpathLocation"))
             msgs.append(Message(m.get("code") or "UNSPECIFIC", m.get("level") or "error",
                                 " ".join("".join(m.itertext()).split()), step, m.get("xpathLocation"), line))
+    if not xsd_ok:
+        msgs += _schematron_after_xsd(sc, doc, tree, steps)
     return Result(repo.id, sc.name, accepted, rep.get("valid") == "true", msgs, steps, report_xml, warn_steps)
+
+
+SVRL_NS = {"svrl": "http://purl.oclc.org/dsdl/svrl"}
+
+
+def _schematron_after_xsd(sc, doc, tree, steps) -> list:
+    """KoSIT runs no Schematron on a schema-invalid document, so an XSD error (often just element order)
+    hides every business rule. Here the Schematron runs anyway – the verdict stays 'reject', the findings
+    are added so the content problems are visible at once."""
+    out = []
+    for sname, spath, _ in sc.schematron:
+        try:
+            svrl = etree.fromstring(saxon.stylesheet(str(spath)).transform_to_string(xdm_node=doc).encode("utf-8"))
+        except Exception:  # the Schematron may choke on the invalid structure – nothing to add then
+            continue
+        step = f"{sname} (informativně – dokument neprošel XSD)"
+        found = []
+        for fa in svrl.iter(f"{{{SVRL_NS['svrl']}}}failed-assert", f"{{{SVRL_NS['svrl']}}}successful-report"):
+            flag = (fa.get("flag") or ("error" if fa.tag.endswith("failed-assert") else "information")).lower()
+            level = {"fatal": "error", "error": "error", "warning": "warning"}.get(flag, "information")
+            text = " ".join("".join(fa.findtext("svrl:text", namespaces=SVRL_NS) or "").split())
+            loc = fa.get("location")
+            found.append(Message(fa.get("id") or "UNSPECIFIC", level, text, step, loc, _line_of(tree, loc)))
+        steps.append((step, not any(m.level == "error" for m in found)))
+        out += found
+    return out

@@ -25,7 +25,7 @@ def test_xrechnung_profile_from_br_de():
     req = {k for k, r in x.requirements.items() if r.level == "required"}
     assert {"BG-6", "BG-16", "BT-10", "BT-41", "BT-42", "BT-43", "BT-37", "BT-38", "BT-52", "BT-53"} <= req
     assert x.requirements["BT-10"].unless == []  # Peppol's BT-13 alternative does not count
-    assert [p["id"] for p in available() if p["group"] == "Standardy"][-1] == "xrechnung"
+    assert [p["id"] for p in available() if p["group"] == "Standardy"][-2:] == ["xrechnung", "zugferd-en16931"]
 
 
 def test_targets_from_profiles():
