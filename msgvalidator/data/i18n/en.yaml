@@ -1181,3 +1181,18 @@ uložit teoretické ZUGFeRD / Factur-X CII (s profilem zugferd-en16931) do soubo
 virtuální CII: virtual CII
 'virtuální CII:': 'virtual CII:'
 ≠ součet řádků a příplatků/srážek: ≠ sum of lines and charges/allowances
+PDF neobsahuje vložené XML faktury (ZUGFeRD / Factur-X) – není co mapovat.: The PDF contains no embedded invoice XML (ZUGFeRD / Factur-X) – nothing to map.
+doklad z Peppol obálky: document from the Peppol envelope
+standardní formát: standard format
+z PDF: from PDF
+? – hodnoty BT se čtou podle oficiální vazby EN 16931, klientské mapování není potřeba. Vlevo projdete, co faktura obsahuje, vpravo kde to v XML je; dole je výsledek kontroly.
+: – BT values are read by the official EN 16931 binding, no client mapping needed. On the left you see what the invoice contains, on the right where it is in the XML; the check result is below.
+(celkem: (total
+(prázdné): (empty)
+(ukázka 1 z: (sample 1 of
+Kód ve zdroji: Source code
+'Odesláno:': 'Sent:'
+míst: places
+míst): places)
+řádků): lines)
+… a další: … and another

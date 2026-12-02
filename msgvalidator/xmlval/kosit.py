@@ -67,6 +67,8 @@ class Message:
     step: str  # name of the validation step (resource)
     xpath: str | None = None
     line: int | None = None
+    value: str | None = None  # what the document carries at the location (text / attribute)
+    excerpt: str | None = None  # the XML of the located element (short)
 
 
 @dataclass
@@ -117,23 +119,54 @@ _Q = re.compile(r"Q\{[^}]*\}([\w.-]+)")
 _ISO = re.compile(r"\*:([\w.-]+)\[namespace-uri\(\)='[^']*'\]")
 
 
-def _line_of(tree: etree._ElementTree, location: str | None) -> int | None:
+def _node_of(tree: etree._ElementTree, location: str | None):
+    """SVRL location -> (element, attribute name or None)."""
     if not location:
-        return None
+        return None, None
     expr = _ISO.sub(r"*[local-name()='\1']", location)
     expr = re.sub(r"@\*\[local-name\(\)='([\w.-]+)'\]", r"@\1", _Q.sub(r"*[local-name()='\1']", expr))
-    expr = expr.replace("@*[local-name()=", "@*[local-name()=")
     try:
         hit = tree.xpath(expr)
     except (etree.XPathError, TypeError):
-        return None
+        return None, None
     if not hit:
-        return None
+        return None, None
     node = hit[0]
     if isinstance(node, etree._Element):
-        return node.sourceline
+        return node, None
     parent = getattr(node, "getparent", lambda: None)()
-    return parent.sourceline if parent is not None else None
+    return parent, getattr(node, "attrname", None)
+
+
+def _line_of(tree: etree._ElementTree, location: str | None) -> int | None:
+    el, _ = _node_of(tree, location)
+    return el.sourceline if el is not None else None
+
+
+_XMLNS = re.compile(r'\s+xmlns(:[\w.-]+)?="[^"]*"')
+EXCERPT_LINES = 10
+
+
+def located(tree: etree._ElementTree, location: str | None) -> tuple[str | None, str | None]:
+    """(value, excerpt) of the node a rule points at – so the report shows what was actually sent."""
+    el, attr = _node_of(tree, location)
+    if el is None or not isinstance(el.tag, str):
+        return None, None
+    if attr:
+        value = next((v for k, v in el.attrib.items() if k == attr or k.endswith("}" + attr)), None)
+    else:
+        value = (el.text or "").strip() if len(el) == 0 else None
+        if value is not None and el.attrib:  # e.g. BilledQuantity: the wrong part is often the unitCode
+            attrs = " ".join(f'{etree.QName(k).localname}="{v}"' for k, v in el.attrib.items())
+            value = f"{value} ({attrs})" if value else attrs
+    import copy
+    frag = copy.deepcopy(el)
+    frag.tail = None
+    xml = _XMLNS.sub("", etree.tostring(frag, encoding="unicode", pretty_print=True)).rstrip()
+    lines = xml.splitlines()
+    if len(lines) > EXCERPT_LINES:
+        lines = lines[:EXCERPT_LINES - 1] + [f"  … (+{len(lines) - EXCERPT_LINES + 1} řádků)"]
+    return value, "\n".join(ln[:220] for ln in lines)
 
 
 def _el(parent, tag, text=None, **attrs):
@@ -238,8 +271,10 @@ def _validate(repo: Repository, data: bytes, name: str) -> Result:
                 warn_steps.append(step)
         for m in vsr.findall("rep:message", NS):
             line = int(m.get("lineNumber")) if m.get("lineNumber") else _line_of(tree, m.get("xpathLocation"))
+            value, excerpt = located(tree, m.get("xpathLocation"))
             msgs.append(Message(m.get("code") or "UNSPECIFIC", m.get("level") or "error",
-                                " ".join("".join(m.itertext()).split()), step, m.get("xpathLocation"), line))
+                                " ".join("".join(m.itertext()).split()), step, m.get("xpathLocation"), line,
+                                value, excerpt))
     if not xsd_ok:
         msgs += _schematron_after_xsd(sc, doc, tree, steps)
     return Result(repo.id, sc.name, accepted, rep.get("valid") == "true", msgs, steps, report_xml, warn_steps)
@@ -265,7 +300,8 @@ def _schematron_after_xsd(sc, doc, tree, steps) -> list:
             level = {"fatal": "error", "error": "error", "warning": "warning"}.get(flag, "information")
             text = " ".join("".join(fa.findtext("svrl:text", namespaces=SVRL_NS) or "").split())
             loc = fa.get("location")
-            found.append(Message(fa.get("id") or "UNSPECIFIC", level, text, step, loc, _line_of(tree, loc)))
+            found.append(Message(fa.get("id") or "UNSPECIFIC", level, text, step, loc, _line_of(tree, loc),
+                                 *located(tree, loc)))
         steps.append((step, not any(m.level == "error" for m in found)))
         out += found
     return out

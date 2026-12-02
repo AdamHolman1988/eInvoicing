@@ -130,7 +130,8 @@ def test_merge_keeps_every_location_of_same_rule():
           Finding("error", "PEPPOL-EN16931-R040", msg, line=258, segment="/Invoice/InvoiceLine[4]/AllowanceCharge")]
     out = merge(fs)
     assert len(out) == 1
-    assert out[0].contexts == ["/Invoice/InvoiceLine[3]/AllowanceCharge (ř. 213)",
-                               "/Invoice/InvoiceLine[4]/AllowanceCharge (ř. 258)"]
+    assert [(p["line"], p["segment"]) for p in out[0].locations] == [(213, "/Invoice/InvoiceLine[3]/AllowanceCharge"),
+                                                                     (258, "/Invoice/InvoiceLine[4]/AllowanceCharge")]
+    assert out[0].contexts == []  # places are not mixed into the description
     # a single occurrence stays as it was (location only in line/segment)
-    assert merge(fs[:1])[0].contexts == []
+    assert merge(fs[:1])[0].locations == []

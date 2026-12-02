@@ -22,6 +22,11 @@ class Finding:
     hint: str | None = None
     profiles: list[str] = field(default_factory=list)
     name_sk: str | None = None
+    value: str | None = None  # the value actually sent (for "what was wrong")
+    excerpt: str | None = None  # a few lines of the source around the finding
+    excerpt_line: int | None = None  # source line number of the first excerpt line (None = XML fragment)
+    # the same rule failing at several places: every place with its own line / segment / value / excerpt
+    locations: list[dict] = field(default_factory=list)
 
     def key(self):
         return (self.severity, self.code, self.bt, self.message, self.hint)
@@ -323,8 +328,16 @@ def combine(per_profile: list[list[Finding]]) -> list[Finding]:
     return [f for f in merged if not (f.code == "GAP-CONDITIONAL" and f.bt in hard)]
 
 
-def _location(f: Finding) -> str:
-    return " ".join(x for x in (f.segment or "", f"(ř. {f.line})" if f.line else "") if x)
+LOC_KEYS = ("line", "segment", "value", "excerpt", "excerpt_line")
+
+
+def _loc(f: Finding) -> dict:
+    return {k: getattr(f, k) for k in LOC_KEYS}
+
+
+def _location(f) -> str:
+    seg, line = (f.get("segment"), f.get("line")) if isinstance(f, dict) else (f.segment, f.line)
+    return " ".join(x for x in (seg or "", f"(ř. {line})" if line else "") if x)
 
 
 def merge(findings: list[Finding]) -> list[Finding]:
@@ -334,12 +347,14 @@ def merge(findings: list[Finding]) -> list[Finding]:
         k = f.key()
         if k in merged:
             m = merged[k]
-            if not f.contexts and (f.line, f.segment) != (m.line, m.segment) and (f.line or f.segment):
+            places = f.locations or ([_loc(f)] if not f.contexts and (f.line or f.segment) else [])
+            if any((p["line"], p["segment"]) != (m.line, m.segment) for p in places):
                 # same rule failing at another place (e.g. R040 on two lines) – keep every location
-                if not m.contexts and (m.line or m.segment):
-                    m.contexts.append(_location(m))
-                if _location(f) not in m.contexts:
-                    m.contexts.append(_location(f))
+                if not m.locations and (m.line or m.segment):
+                    m.locations.append(_loc(m))
+                for p in places:
+                    if all((p["line"], p["segment"]) != (q["line"], q["segment"]) for q in m.locations):
+                        m.locations.append(p)
             for c in f.contexts:
                 if c not in m.contexts:
                     m.contexts.append(c)
@@ -347,6 +362,7 @@ def merge(findings: list[Finding]) -> list[Finding]:
                 if p not in m.profiles:
                     m.profiles.append(p)
         else:
-            merged[k] = Finding(**{**f.__dict__, "contexts": list(f.contexts), "profiles": list(f.profiles)})
+            merged[k] = Finding(**{**f.__dict__, "contexts": list(f.contexts), "profiles": list(f.profiles),
+                                   "locations": [dict(p) for p in f.locations]})
     cat = catalog()
     return sorted(merged.values(), key=lambda f: (SEVERITY_ORDER[f.severity], cat.sort_key(f.bt or ""), f.code))

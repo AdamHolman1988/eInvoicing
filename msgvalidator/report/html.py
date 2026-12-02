@@ -40,6 +40,10 @@ th{background:var(--surface);color:var(--muted);font-weight:600;font-size:12px;p
 .seg{font-family:Consolas,"Cascadia Mono",monospace;font-size:12px;background:var(--soft);padding:1px 4px;word-break:break-all}
 .hint{color:var(--muted);font-size:12px;margin-top:3px}
 .ctx{font-size:12px;color:var(--muted)}
+.val{font-size:12px;margin-top:4px}.val code,.loc code{font-family:Consolas,"Cascadia Mono",monospace;background:var(--errbg);color:var(--err);padding:0 4px}
+.xcode{font-family:Consolas,"Cascadia Mono",monospace;font-size:12px;background:var(--soft);padding:6px 8px;margin:4px 0 0;overflow-x:auto;white-space:pre;max-width:780px}
+.xcode .ln{color:var(--muted);user-select:none;display:inline-block;min-width:3.5em}.xcode .hit{background:var(--warnbg);display:inline-block;min-width:100%}
+.loc{display:block;font-size:12px;margin-bottom:5px;min-width:220px;max-width:340px}
 .prof{display:inline-block;font-size:11px;border:1px solid var(--line);padding:0 5px;margin:1px 2px 0 0;color:var(--muted)}
 .st{font-size:12px;padding:1px 6px;white-space:nowrap}
 .st-explicit{background:var(--okbg);color:var(--ok)}.st-derived,.st-const,.st-warning{background:var(--warnbg);color:var(--warn)}
@@ -92,17 +96,63 @@ def _ctx(f) -> str:
     return ", ".join(e(c) for c in f.contexts)
 
 
+MAX_LOCATIONS = 8
+
+
+def _val(v) -> str:
+    return "<code>" + (e(v) if v != "" else "(prázdné)") + "</code>"
+
+
+def _code(src: dict) -> str:
+    """Source lines (numbered, reported line highlighted) or an XML fragment of the located element."""
+    ex = src.get("excerpt")
+    if not ex:
+        return ""
+    first = src.get("excerpt_line")
+    if first is None:
+        return f'<pre class="xcode">{e(ex)}</pre>'
+    rows = []
+    for i, ln in enumerate(ex.split("\n")):
+        n = first + i
+        body = f'<span class="ln">{n}</span>{e(ln)}'
+        rows.append(f'<span class="hit">{body}</span>' if n == src.get("line") else body)
+    return '<pre class="xcode">' + "\n".join(rows) + "</pre>"
+
+
+def _where(src: dict) -> str:
+    parts = []
+    if src.get("line"):
+        parts.append(f"ř.&nbsp;{src['line']}")
+    if src.get("segment"):
+        seg = src["segment"]
+        steps = [x for x in seg.split("/") if x]
+        short = "…/" + "/".join(steps[-2:]) if seg.startswith("/") and len(steps) > 3 else seg
+        parts.append(f'<span class="seg" title="{e(seg)}">{e(short[:120])}</span>')
+    if src.get("value") is not None:
+        parts.append("= " + _val(src["value"]))
+    return " ".join(parts)
+
+
 def _findings_table(findings, show_profiles: bool, profiles_head: str = "Profily") -> str:
     if not findings:
         return '<div class="empty">Bez nálezů.</div>'
     rows = []
     for f in findings:
-        where = []
-        if f.line:
-            where.append(f"ř.&nbsp;{f.line}")
-        if f.segment:
-            where.append(f'<span class="seg">{e(f.segment[:120])}</span>')
+        places = f.locations or [{"line": f.line, "segment": f.segment, "value": f.value,
+                                  "excerpt": f.excerpt, "excerpt_line": f.excerpt_line}]
+        shown = places[:MAX_LOCATIONS]
+        where = [f'<span class="loc">{_where(p)}</span>' for p in shown if _where(p)]
+        if len(places) > MAX_LOCATIONS:
+            where.append(f'<span class="loc ctx">… a další {len(places) - MAX_LOCATIONS}× (celkem {len(places)})</span>')
         desc = e(f.message)
+        values = [p["value"] for p in places if p.get("value") is not None]
+        if values and len(places) == 1:
+            desc += f'<div class="val">Odesláno: {_val(values[0])}</div>'
+        sample = next((p for p in places if p.get("excerpt")), None)
+        if sample:
+            note = f" (ukázka 1 z {len(places)} míst)" if len(places) > 1 else ""
+            desc += f'<details class="why" open><summary>Kód ve zdroji{note}</summary>{_code(sample)}</details>'
+
         if getattr(f, "name_sk", None):
             desc += f' <span class="ctx">({e(f.name_sk)})</span>'
         if f.hint:
@@ -117,7 +167,7 @@ def _findings_table(findings, show_profiles: bool, profiles_head: str = "Profily
         prof = "".join(f'<span class="prof">{e(p)}</span>' for p in f.profiles) if show_profiles else ""
         tip = e(explain.severity(f.severity, lang))
         rows.append(f'<tr data-sev="{f.severity}"><td><span class="pill p-{f.severity}" title="{tip}">{SEV_LABEL[f.severity]}</span></td>'
-                    f'<td class="code">{e(f.code)}</td><td>{desc}</td><td>{"<br>".join(where)}</td>'
+                    f'<td class="code">{e(f.code)}</td><td>{desc}</td><td>{"".join(where)}</td>'
                     + (f"<td>{prof}</td>" if show_profiles else "") + "</tr>")
     head = "<tr><th>Závažnost</th><th>Kód</th><th>Popis</th><th>Kde</th>" + (f"<th>{profiles_head}</th>" if show_profiles else "") + "</tr>"
     return f'<div class="wrap"><table>{head}{"".join(rows)}</table></div>'
