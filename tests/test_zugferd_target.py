@@ -81,3 +81,34 @@ def test_wrong_vat_base_is_not_reported_as_wrong_vat():
         t.values["BT-116"][0].value = "999999.00"
     codes = {f.code for f in arith.check(sem, Finding)}
     assert "ARITH-VAT-BASE" in codes and "ARITH-VAT" not in codes
+
+
+def test_mapper_opens_hybrid_pdf():
+    """The mapping editor takes a ZUGFeRD PDF: it unwraps the XML and does not guess a mapping for standard CII."""
+    from msgvalidator.idoc import editor
+    pdf = (S / "pdf" / "facturx_en16931.pdf").read_bytes()
+    o = editor.open_file(pdf, ZF)
+    assert o["idoc"]["standard"] == "CII" and o["idoc"]["wrapped"].endswith("z PDF")
+    assert o["guess"] is None and not o["client"]["terms"]
+    p = editor.preview(pdf, o["client"], ZF)
+    assert p["label"] == "UN/CEFACT CII" and {"BT-1", "BT-2", "BT-112"} <= set(p["values"])
+
+
+def test_findings_show_sent_value_and_code():
+    """A rule finding shows what was sent (value incl. attributes, XML fragment); repeated places are listed one by one."""
+    cii = samples.cii(samples.build("allowance-charge")).decode("utf-8")
+    cii = re.sub(r'unitCode="[^"]+"', 'unitCode="CS"', cii)
+    rep = validate(cii.encode("utf-8"), "x.xml", ["peppol-bis3"])
+    f = next(f for f in rep.messages[0].rules if f.code == "BR-CL-23")
+    places = f.locations or [{"value": f.value, "excerpt": f.excerpt}]
+    assert all('unitCode="CS"' in p["value"] for p in places)
+    assert 'unitCode="CS"' in (places[0]["excerpt"] or "")
+    assert not f.contexts  # places are not repeated in the description
+
+
+def test_source_lines_for_non_xml_findings():
+    rep = validate((S / "flat" / "orion_ccv_invoice.txt").read_bytes(), "x.txt", ["peppol-bis3"])
+    with_lines = [f for m in rep.messages for f in m.gaps + m.values if f.line]
+    lines = (S / "flat" / "orion_ccv_invoice.txt").read_bytes().splitlines()
+    short = [f for f in with_lines if len(lines[f.line - 1]) <= 400]  # 2000-char records are not shown whole
+    assert short and all(f.excerpt and f.excerpt_line for f in short)

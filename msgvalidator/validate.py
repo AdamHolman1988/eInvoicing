@@ -71,7 +71,8 @@ def rules_findings(result) -> tuple[list[Finding], dict]:
     """Convert a KoSIT result into findings + summary."""
     from .xmlval.paths import readable
     out = [Finding(LEVEL.get(m.level, "error"), m.code, m.text, line=m.line,
-                   segment=readable(m.xpath), profiles=[m.step]) for m in result.messages]
+                   segment=readable(m.xpath), profiles=[m.step], value=m.value, excerpt=m.excerpt)
+           for m in result.messages]
     info = {"repository": result.repository, "scenario": result.scenario, "accepted": result.accepted,
             "steps": result.steps, "warn_steps": result.warn_steps}
     return out, info
@@ -215,7 +216,7 @@ def virtual_rules_findings(sem, rules_repo: str = "peppol"):
         sev = LEVEL.get(m.level, "error")
         if val is not None and PLACEHOLDER_RE.match(val.value):
             sev, hint = "info", hint + " · anonymizovaná/testovací hodnota – nález ignorován"
-        out.append(Finding(sev, m.code, m.text, bt=bt,
+        out.append(Finding(sev, m.code, m.text, bt=bt, value=val.value if val is not None else None,
                            line=val.line if val is not None else None,
                            segment=val.segment if val is not None else None, hint=hint,
                            profiles=[TARGETS.get(rules_repo, rules_repo)]))
@@ -248,6 +249,20 @@ def virtual_rules_all(sem, targets: list[str]):
 
 def validate(data: bytes, filename: str = "", profile_ids: list[str] | None = None,
              rules_repo: str | None = None, virtual_rules: bool = True, client=None, guess: bool = True) -> Report:
+    """Check a file – see _validate. Findings get the value and source lines they point at (report/excerpt)."""
+    from .report import excerpt
+    rep = _validate(data, filename, profile_ids, rules_repo, virtual_rules, client, guess)
+    fam = rep.detection.family
+    excerpt.attach(rep.envelope, data if fam not in ("PDF",) else b"")
+    if fam not in ("PDF", "SBDH"):  # those validate the inner XML recursively (already attached there)
+        src = rep.embedded_xml if fam == "XML-ORION-CCV" and rep.embedded_xml else data
+        for m in rep.messages:
+            excerpt.attach([*m.structure, *m.values, *m.gaps, *m.rules], src)
+    return rep
+
+
+def _validate(data: bytes, filename: str = "", profile_ids: list[str] | None = None,
+              rules_repo: str | None = None, virtual_rules: bool = True, client=None, guess: bool = True) -> Report:
     """rules_repo: None = official rules of every target standard among the selected profiles (Peppol, XRechnung),
     or one forced KoSIT configuration.
     client (SAP IDoc only): None = pick a client mapping automatically, "standard" = standard mapping,

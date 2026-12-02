@@ -94,7 +94,36 @@ def terms(profile_ids: list[str]) -> list[dict]:
     return out
 
 
+def unwrap(data: bytes) -> tuple[bytes, str | None]:
+    """Hybrid PDF (ZUGFeRD / Factur-X) or Peppol envelope -> the invoice XML inside, so the editor can show it."""
+    from ..detect import detect
+    fam = detect(data).family
+    if fam == "PDF":
+        from .. import pdfinv
+        inv = pdfinv.read(data)
+        if not inv.xml:
+            raise ValueError("PDF neobsahuje vložené XML faktury (ZUGFeRD / Factur-X) – není co mapovat.")
+        return inv.xml, f"{inv.xml_name} z PDF"
+    if fam == "SBDH":
+        from .. import sbdh
+        env = sbdh.read(data)
+        if env.payload:
+            return env.payload, "doklad z Peppol obálky"
+    return data, None
+
+
+STANDARD_ROOTS = {"CrossIndustryInvoice": "CII", "Invoice": "UBL", "CreditNote": "UBL"}
+
+
+def _standard(data: bytes) -> str | None:
+    """UN/CEFACT CII or UBL: read by the official EN 16931 binding, no client mapping / guessing needed."""
+    from ..detect import detect
+    return {"XML-CII": "CII", "XML-UBL": "UBL"}.get(detect(data).family)
+
+
 def open_file(data: bytes, profile_ids: list[str], lang: str = "cs") -> dict:
+    data, wrapped = unwrap(data)
+    standard = _standard(data)
     f = parse(data)
     if not f.messages:
         raise ValueError("Soubor neobsahuje IDoc.")
@@ -107,7 +136,7 @@ def open_file(data: bytes, profile_ids: list[str], lang: str = "cs") -> dict:
               if picked else {"id": "", "name": "", "match": idoc_mapping.suggest_match(msg), "terms": {}, "groups": {}})
     client["base"] = base
     guessed = None
-    if picked is None and msg.generic:
+    if picked is None and msg.generic and not standard:
         from ..guess import guess
         g = guess(msg)
         if g.proposals:
@@ -133,7 +162,7 @@ def open_file(data: bytes, profile_ids: list[str], lang: str = "cs") -> dict:
         codes = {tag: {c: tr(v, lang) for c, v in cs.items()} for tag, cs in codes.items()}
     return {
         "idoc": {"type": msg.idoctyp, "ref": msg.ref, "count": len(f.messages), "control": msg.control,
-                 "generic": msg.generic, "base": base},
+                 "generic": msg.generic, "base": base, "standard": standard, "wrapped": wrapped},
         "source": source,
         "terms": term_list,
         "standard": {"terms": std["terms"], "groups": std["groups"], "aux": std.get("aux", {})},
@@ -151,6 +180,7 @@ def open_file(data: bytes, profile_ids: list[str], lang: str = "cs") -> dict:
 
 def preview(data: bytes, client: dict, profile_ids: list[str], rules: bool = False, lang: str = "cs") -> dict:
     from ..validate import validate
+    data, _ = unwrap(data)
     rep = validate(data, "náhled.xml", profile_ids, virtual_rules=rules, client=client)
     localize(rep, lang)
     m = rep.messages[0]
@@ -163,7 +193,8 @@ def preview(data: bytes, client: dict, profile_ids: list[str], rules: bool = Fal
             e["n"] += 1
     counts = {bg: len(insts) for bg, insts in sem.groups.items()}
     findings = [{"severity": f.severity, "code": f.code, "bt": f.bt, "message": f.message, "hint": f.hint,
-                 "contexts": f.contexts[:3]} for f in m.structure + m.values + m.gaps + m.rules]
+                 "contexts": f.contexts[:3] or [f"ř. {p['line']}" for p in f.locations[:3] if p.get("line")],
+                 "value": f.value} for f in m.structure + m.values + m.gaps + m.rules]
     return {"values": values, "groups": counts, "mapped": sorted(sem.mapped_terms), "findings": findings,
             "counts": rep.counts(), "label": m.label,
             "accepted": (m.rules_info or {}).get("accepted") if rules else None}

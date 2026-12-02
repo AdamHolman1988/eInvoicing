@@ -16,8 +16,13 @@ def _ctx(f):
 
 def _line(f, verbose):
     s = f"  {ICON[f.severity]} {f.code:<18} {f.message}{_ctx(f)}"
-    if f.line:
+    if f.locations:
+        lines = [str(p["line"]) for p in f.locations if p.get("line")]
+        s += f"  ({len(f.locations)} míst" + (f": ř. {', '.join(lines[:8])}{' …' if len(lines) > 8 else ''}" if lines else "") + ")"
+    elif f.line:
         s += f"  (ř. {f.line})"
+    if f.value is not None and not f.locations:
+        s += f"  = '{f.value}'"
     if verbose and f.hint:
         s += f"\n      → {f.hint}"
     return s
@@ -48,7 +53,7 @@ def render(rep: Report, verbose: bool = True, show_info: bool = False) -> str:
                     warn = ok and name in r.get("warn_steps", [])
                     out.append(f"     {'✖' if not ok else '▲' if warn else '✓'} {name}"
                                + ("  (jen varování – nebrání přijetí)" if warn else ""))
-            out += [_line(f, verbose) + (f"  [{f.segment}]" if f.segment else "") for f in m.rules if keep(f)]
+            out += [_line(f, verbose) + (f"  [{f.segment}]" if f.segment and not f.locations else "") for f in m.rules if keep(f)]
         fs = [f for f in m.gaps if keep(f)]
         out.append(f"-- Gap analýza ({len(fs)})")
         for f in fs:

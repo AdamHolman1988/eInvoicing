@@ -134,7 +134,9 @@ async function open(smp){
   $('mdir').textContent=S.mapping_dir; fillClients(S.clients, S.picked||client.id||'');
   $('cname').value=client.name||'';
   const c=S.idoc.control; if(smp.token&&!smp.data){sample={name:smp.name,token:S.token};}
-  $('msg').innerHTML=(S.idoc.generic&&S.guess&&S.guess.proposals.length&&!S.picked?`<b>${esc(j.file)}</b> · ${esc(S.idoc.type)} – neznámý formát, <b style="color:var(--warn)">mapování je předvyplněné ODHADEM</b> (${S.guess.proposals.length} BT, průměrná jistota ${Math.round(S.guess.confidence*100)} %). Projděte údaje vlevo, opravte co nesedí, pojmenujte klienta a uložte – pak se z odhadu stane naučený formát.`
+  const wrap=S.idoc.wrapped?` (${esc(S.idoc.wrapped)})`:'';
+  $('msg').innerHTML=(S.idoc.standard?`<b>${esc(j.file)}</b>${wrap} · standardní formát <b>${esc(S.idoc.standard)}</b> – hodnoty BT se čtou podle oficiální vazby EN 16931, klientské mapování není potřeba. Vlevo projdete, co faktura obsahuje, vpravo kde to v XML je; dole je výsledek kontroly.`
+    :S.idoc.generic&&S.guess&&S.guess.proposals.length&&!S.picked?`<b>${esc(j.file)}</b> · ${esc(S.idoc.type)} – neznámý formát, <b style="color:var(--warn)">mapování je předvyplněné ODHADEM</b> (${S.guess.proposals.length} BT, průměrná jistota ${Math.round(S.guess.confidence*100)} %). Projděte údaje vlevo, opravte co nesedí, pojmenujte klienta a uložte – pak se z odhadu stane naučený formát.`
     :S.idoc.generic?`<b>${esc(j.file)}</b> · ${esc(S.idoc.type)} – neznámý formát, mapování začíná od nuly. <b>Nejdřív</b> vlevo klikněte na <b>BG-25</b> (řádky faktury) a pak na záhlaví segmentu položky ve vzorku.`
     :`<b>${esc(j.file)}</b> · ${esc(S.idoc.type)} · doklad ${esc(S.idoc.ref)} · odesílatel <span class="seg">${esc(c.SNDPRN||'?')}</span> port <span class="seg">${esc(c.SNDPOR||'?')}</span>`)+
     (S.idoc.count>1?` · ${S.idoc.count} IDocy v souboru (editor ukazuje první)`:'')+
@@ -379,7 +381,7 @@ function pickField(node,field){
 function renderFindings(){
   const fs=(prev?.findings||[]).slice().sort((a,b)=>({error:0,warning:1,info:2}[a.severity]-{error:0,warning:1,info:2}[b.severity]));
   $('flist').innerHTML=fs.map((f,i)=>`<div class="fi" data-bt="${esc(f.bt||'')}"><span class="sev s-${f.severity}">${f.severity==='error'?'chyba':f.severity==='warning'?'varování':'info'}</span>
-    <span class="code">${esc(f.code)}</span><span>${esc(f.message)}${f.hint?`<div class="hint">${esc(f.hint)}</div>`:''}</span><span class="ctx" style="margin-left:auto">${esc((f.contexts||[]).join(', '))}</span></div>`).join('')||'<div class="muted" style="padding:8px">Bez nálezů.</div>';
+    <span class="code">${esc(f.code)}</span><span>${esc(f.message)}${f.value!=null?` <b>= ${esc(f.value||'(prázdné)')}</b>`:''}${f.hint?`<div class="hint">${esc(f.hint)}</div>`:''}</span><span class="ctx" style="margin-left:auto">${esc((f.contexts||[]).join(', '))}</span></div>`).join('')||'<div class="muted" style="padding:8px">Bez nálezů.</div>';
   $('flist').querySelectorAll('.fi').forEach(el=>el.onclick=()=>{if(el.dataset.bt&&term(el.dataset.bt)){sel=el.dataset.bt;$('onlyReq').checked=false;renderAll();
     document.querySelector('#terms .row.sel')?.scrollIntoView({block:'center'});}});
 }
