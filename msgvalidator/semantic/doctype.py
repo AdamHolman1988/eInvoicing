@@ -88,7 +88,8 @@ def check(sem, finding) -> list:
                            f"BT-23 je proces self-billing, ale typ dokladu {code} není self-billing (389, dobropis 261).",
                            bt="BT-23", contexts=["doklad"], line=bt23.line, segment=bt23.segment))
 
-    if code in ("326", "384", "389"):
+    selfbilling = bool(bt23 and bt23.value.strip() == PEPPOL_SELFBILLING_PROCESS)
+    if code in ("326", "384", "389") and not (code == "389" and selfbilling):
         if not ((c40 == c55 == "DE") or (code == "384" and sk_sk)):
             out.append(finding("warning", "DOC-PEPPOL-TYPE",
                                f"Typ {code} ({name}) Peppol BIS Billing povoluje jen mezi dvěma německými firmami"
