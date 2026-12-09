@@ -28,5 +28,9 @@
    "EN16931": "1.09.2 (FNFE)",
    "EXTENDED": "1.09.2 (FNFE)"
   }
+ },
+ "peppol-sb": {
+  "version": "3.0.2",
+  "url": "https://docs.peppol.eu/poacc/self-billing/3.0/files/PEPPOL-EN16931-UBL-SB.sch"
  }
 }

@@ -26,6 +26,31 @@ def test_peppol_credit_note_accepted():
     assert r.scenario == "Peppol BIS Billing 3.0 (UBL CreditNote)" and r.accepted
 
 
+def as_selfbilling(doc: bytes, type_code: bytes = b"389") -> bytes:
+    doc = doc.replace(b"poacc:billing:3.0", b"poacc:selfbilling:3.0").replace(
+        b"urn:fdc:peppol.eu:2017:poacc:billing:01:1.0", b"urn:fdc:peppol.eu:2017:poacc:selfbilling:01:1.0")
+    return re.sub(rb"<cbc:InvoiceTypeCode>\d+</cbc:InvoiceTypeCode>",
+                  b"<cbc:InvoiceTypeCode>" + type_code + b"</cbc:InvoiceTypeCode>", doc)
+
+
+def test_selfbilling_389_accepted(base_invoice):
+    r = kosit.validate(as_selfbilling(base_invoice), "peppol")
+    assert r.scenario == "Peppol BIS Self-Billing 3.0 (UBL Invoice)"
+    assert r.accepted, [m.code for m in r.messages]
+
+
+def test_selfbilling_rejects_380(base_invoice):
+    r = kosit.validate(as_selfbilling(base_invoice, b"380"), "peppol")
+    assert not r.accepted and "PEPPOL-EN16931-P0100" in {m.code for m in r.messages}
+
+
+def test_billing_rejects_389(base_invoice):
+    bad = re.sub(rb"<cbc:InvoiceTypeCode>\d+</cbc:InvoiceTypeCode>", b"<cbc:InvoiceTypeCode>389</cbc:InvoiceTypeCode>", base_invoice)
+    r = kosit.validate(bad, "peppol")
+    assert r.scenario == "Peppol BIS Billing 3.0 (UBL Invoice)"
+    assert not r.accepted and "PEPPOL-EN16931-P0100" in {m.code for m in r.messages}
+
+
 def test_rules_fire_with_line_numbers(base_invoice):
     bad = re.sub(rb"<cbc:BuyerReference>.*?</cbc:BuyerReference>", b"", base_invoice)
     bad = bad.replace(b">1300</cbc:LineExtensionAmount>", b">1400</cbc:LineExtensionAmount>", 1)
