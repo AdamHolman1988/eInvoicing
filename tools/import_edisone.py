@@ -161,7 +161,7 @@ def read_sheet(path: str):
             f["req"] = True
         elif req.upper() == "(ANO)":
             f["req"], f["cond"] = True, True  # required only for an excise duty document
-        if note:
+        if note and "odběratele skupiny" not in note:  # spec names a specific customer group – not in a public repo
             f["note"] = note
         f.update(FIXES.get((cur, n), {}))
         records[cur]["fields"].append(f)
