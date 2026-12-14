@@ -16,6 +16,7 @@ STATUS_LABEL = {"explicit": "ve zprávě", "derived": "odvozeno", "const": "dopl
                 "missing": "chybí", "not-in-format": "formát nenese"}
 STRUCTURE_LABEL = {"XML-ORION": "ORION XML – XSD + dokumentace", "SAP-IDOC": "SAP IDoc – segmenty a formát polí",
                    "XML": "XML – obecné čtení", "EDITEL-INHOUSE": "pevná délka – layout",
+                   "EDISONE-INHOUSE": "pevná délka – layout",
                    "ORION-FLAT": "pevná délka – layout", "PDF": "vložené XML",
                    "XML-ORION-CCV": "ORION XML (převedeno z CCV XML) – XSD + dokumentace",
                    "SBDH": "Peppol obálka (SBDH)"}

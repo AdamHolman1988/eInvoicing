@@ -8,7 +8,7 @@
 
 **Co to je:** lokální validátor a gap analýza e-faktur. Přetáhnete soubor, nástroj rozpozná formát a ukáže, co oproti cílovému standardu chybí, co se musí odvodit a co nesedí.
 
-**Formáty:** EDIFACT INVOIC (D.96A, D.01B), ORION XML / TXT, EDITEL INHOUSE, SAP IDoc, UBL / CII, Peppol SBDH, PDF ZUGFeRD / Factur-X, neznámé XML (odhad mapování).
+**Formáty:** EDIFACT INVOIC (D.96A, D.01B), ORION XML / TXT, EDITEL INHOUSE, EDISONE INHOUSE, SAP IDoc, UBL / CII, Peppol SBDH, PDF ZUGFeRD / Factur-X, neznámé XML (odhad mapování).
 
 **Cíle:** Peppol BIS 3.0 (Billing i Self-Billing), EN 16931, SK CIUS, XRechnung, ZUGFeRD 2.5.2 / Factur-X 1.09.2 (profily MINIMUM až EXTENDED; ZUGFeRD i jako cílový standard – teoretické mapování libovolného vstupu na CII EN 16931) a retailer profily (GS1 SK FMCG, BILLA, COOP, Lidl).
 
@@ -25,7 +25,7 @@
 
 **What:** a local e-invoice validator and gap analysis. Drop a file, it detects the format and shows what is missing against the target standard, what has to be derived and what is wrong.
 
-**Formats:** EDIFACT INVOIC (D.96A, D.01B), ORION XML / TXT, EDITEL INHOUSE, SAP IDoc, UBL / CII, Peppol SBDH, PDF ZUGFeRD / Factur-X, unknown XML (mapping guess).
+**Formats:** EDIFACT INVOIC (D.96A, D.01B), ORION XML / TXT, EDITEL INHOUSE, EDISONE INHOUSE, SAP IDoc, UBL / CII, Peppol SBDH, PDF ZUGFeRD / Factur-X, unknown XML (mapping guess).
 
 **Targets:** Peppol BIS 3.0 (Billing and Self-Billing), EN 16931, SK CIUS, XRechnung, ZUGFeRD 2.5.2 / Factur-X 1.09.2 (profiles MINIMUM to EXTENDED; ZUGFeRD also as a target standard – theoretical mapping of any input to CII EN 16931) and retailer profiles (GS1 SK FMCG, BILLA, COOP, Lidl).
 

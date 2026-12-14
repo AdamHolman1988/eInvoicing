@@ -188,3 +188,98 @@ def test_ccv_vat_rounding_strict_warning():
     # a correct document has no arithmetic finding
     assert not [f for f in validate(CCV, "ccv.txt", ["peppol-bis3"], virtual_rules=False).messages[0].values
                 if f.code.startswith("ARITH")]
+
+
+def test_ccv_buyer_dic_in_ean_field_is_not_gln():
+    # ERP puts the buyer's DIČ into HDR26 although HDR25 says EAN – must not become a GLN (PEPPOL-COMMON-R040)
+    rep = validate(_ccv_edit({("HDR", "HDR26"): "2021111111"}), "ccv.txt", ["peppol-bis3", "sk-cius"])
+    m = rep.messages[0]
+    d = m.semantic.document.values
+    assert d["BT-46"][0].value == "2021111111" and not d["BT-46"][0].scheme
+    assert (d["BT-49"][0].value, d["BT-49"][0].scheme) == ("2021111111", "0245")
+    assert not any(f.code == "PEPPOL-COMMON-R040" for f in m.rules)
+    assert m.rules_info["accepted"]
+
+
+# ------------------------------------------------------------------ EDISONE INHOUSE INVOIC D96A
+EDI1 = (S / "edisone_d96a_invoice.txt").read_bytes()
+EDI1_CN = (S / "edisone_d96a_creditnote.txt").read_bytes()
+EDI1_LAYOUT = flat.load_layout("edisone_inhouse_invoic_d96a")
+
+
+def _edisone_set(line: str, tag: str, **values) -> str:
+    """Overwrite named fields of one EDISONE record (fixed width)."""
+    buf = list(line.ljust(max(f["end"] for f in EDI1_LAYOUT.fields(tag))))
+    for name, v in values.items():
+        f = next(f for f in EDI1_LAYOUT.fields(tag) if f["name"] == name)
+        n = f["end"] - f["start"] + 1
+        buf[f["start"] - 1:f["end"]] = str(v).rjust(n) if f["type"] == "Num" else str(v).ljust(n)
+    return "".join(buf).rstrip()
+
+
+def _edisone_edit(**per_tag) -> bytes:
+    lines = EDI1.decode("cp1250").split("\r\n")
+    for i, ln in enumerate(lines):
+        if ln[:3] in per_tag:
+            lines[i] = _edisone_set(ln, ln[:3], **per_tag[ln[:3]])
+    return "\r\n".join(lines).encode("cp1250")
+
+
+def test_edisone_detect():
+    d = detect(EDI1)
+    assert d.family == "EDISONE-INHOUSE" and d.supported and d.details["layout"] == "edisone_inhouse_invoic_d96a"
+    assert d.label == "EDISONE INHOUSE INVOIC D96A"
+    no_sys = b"\r\n".join(EDI1.split(b"\r\n")[1:])
+    assert detect(no_sys).details["layout"] == "edisone_inhouse_invoic_d96a"
+    # the D01B sample still goes to EDITEL
+    assert detect(INV).details["layout"] == "editel_inhouse_invoic_d01b"
+
+
+def test_edisone_layout_positions_contiguous():
+    for tag, rec in EDI1_LAYOUT.records.items():
+        end = 0
+        for f in rec["fields"]:
+            assert f["start"] == end + 1, (tag, f["name"])
+            end = f["end"]
+
+
+def test_edisone_invoice_accepted():
+    rep = validate(EDI1, "edisone.txt", ["peppol-bis3", "sk-cius", "gs1-sk-fmcg"])
+    m = rep.messages[0]
+    d = m.semantic.document.values
+    assert m.ref == "FA2026010"
+    assert d["BT-31"][0].value == "SK2020000000" and d["BT-32"][0].value == "2020000000"
+    assert d["BT-27"][0].value == "Testovací dodavatel s.r.o." and d["BT-40"][0].how == "explicit"
+    assert d["BT-34"][0].value == "2020000000"
+    assert [c.values["BT-131"][0].value for c in m.semantic.groups["BG-25"]] == ["100.00", "20.00"]
+    assert {c.values["BT-119"][0].value for c in m.semantic.groups["BG-23"]} == {"19.00", "23.00"}
+    assert m.rules_info["accepted"]
+    assert not [f for f in m.gaps + m.structure if f.severity == "error"]
+
+
+def test_edisone_creditnote_reference():
+    rep = validate(EDI1_CN, "cn.txt", ["sk-cius"])
+    m = rep.messages[0]
+    assert m.semantic.doc_kind == "CreditNote"
+    assert m.semantic.document.values["BT-25"][0].value == "FA2025999"
+
+
+def test_edisone_reverse_charge_group():
+    data = _edisone_edit(HDR={"PRENES_DPH": "AE"},
+                         SUM={"ZAKL_DPH_2": "0.00", "DAN_DPH_2": "0.00", "ZAKL_PDP_2": "100.00",
+                              "DAN_DPH_CELK": "3.80", "FAKT_CELK": "123.80", "K_UHRADE": "123.80"},
+                         LIN={})
+    rep = validate(data, "pdp.txt", ["peppol-bis3"], virtual_rules=False)
+    vat = {c.values["BT-118"][0].value: c for c in rep.messages[0].semantic.groups["BG-23"]}
+    assert vat["AE"].values["BT-116"][0].value == "100.00" and vat["AE"].values["BT-119"][0].value == "0"
+
+
+def test_edisone_foreign_currency_tax_total():
+    lines = EDI1.decode("cp1250").split("\r\n")
+    lines = [_edisone_set(l, "HDR", KOD_MENY_PREPOCTU="CZK", KURZ="25.000") if l.startswith("HDR") else l for l in lines]
+    ert = _edisone_set("ERT", "ERT", ZAKL_0_LM="0.00", ZAKL_1_LM="500.00", ZAKL_2_LM="2500.00", DAN_1_LM="95.00",
+                       DAN_2_LM="575.00")
+    lines.insert(next(i for i, l in enumerate(lines) if l.startswith("SUM")) + 1, ert)
+    rep = validate("\r\n".join(lines).encode("cp1250"), "fx.txt", ["peppol-bis3"], virtual_rules=False)
+    d = rep.messages[0].semantic.document.values
+    assert d["BT-6"][0].value == "CZK" and d["BT-111"][0].value == "670.00"

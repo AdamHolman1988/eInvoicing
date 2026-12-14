@@ -120,3 +120,53 @@ def ccv_invoice() -> str:
 if __name__ == "__main__":
     (OUT / "orion_ccv_invoice.txt").write_bytes(ccv_invoice().encode("cp1250"))
     print("written orion_ccv_invoice.txt")
+
+
+# ------------------------------------------------------------------ EDISONE INHOUSE INVOIC D96A
+EDI1 = json.loads((ROOT / "msgvalidator/data/flat/edisone_inhouse_invoic_d96a.json").read_text(encoding="utf-8"))
+
+
+def edisone(tag: str, **values) -> str:
+    fields = EDI1["records"][tag]["fields"]
+    buf = [" "] * max(f["end"] for f in fields)
+    buf[0:3] = tag
+    by_name = {f["name"]: f for f in fields}
+    for name, v in values.items():
+        f = by_name[name]
+        n = f["end"] - f["start"] + 1
+        v = str(v).rjust(n) if f["type"] == "Num" else str(v).ljust(n)
+        assert len(v) == n, (tag, name, v)
+        buf[f["start"] - 1:f["end"]] = v
+    return "".join(buf).rstrip()
+
+
+def edisone_invoice(credit: bool = False) -> str:
+    ref = {"VYZN_REF_CIS_FKT": "IV", "REF_CIS_FKT": "FA2025999", "DAT_REF_CIS_FKT": "20261001"} if credit else {}
+    return "\r\n".join([
+        edisone("SYS", PARTNER_EAN=gs1("858000000001"), STANDARD="E", VERZE="D  96A", ZPRAVA="INVOIC", TEST="T"),
+        edisone("HDR", CIS_DOKL="DOB2026010" if credit else "FA2026010", DRUH_DOKL="381" if credit else "380",
+                FN_ZPR="9", DAT_VYST="20261102", DAT_UZP="20261102", DAT_SPLAT="20261202", ZPUS_UHR="42",
+                CIS_OBJ_ZAK="OBJ-778", EAN_KUP=gs1("858000000001"), ICO_KUP="87654321", DIC_KUP="SK2021111111",
+                EAN_MD=gs1("858000000002"), EAN_DOD=gs1("859000000001"), ICO_DOD="12345678", DIC_DOD="SK2020000000",
+                VAR_SYMB_PLAT="2026010", KOD_MENY="EUR", IBAN="SK3112000000198742637541", SWIFT="TATRSKBX", **ref),
+        edisone("HDD", KUP_JM_1="Testovací odběratel a.s.", KUP_UL_1="Obchodná 2", KUP_MESTO="Košice", KUP_PSC="04001",
+                DOD_JM_1="Testovací dodavatel s.r.o.", DOD_UL_1="Hlavná 1", DOD_MESTO="Bratislava", DOD_PSC="81101",
+                MD_JM_1="Prodejna Košice", MD_UL_1="Obchodná 2", MD_MESTO="Košice", MD_PSC="04001",
+                KUP_ZEME="SK", DOD_ZEME="SK", MD_ZEME="SK"),
+        edisone("LIN", L_CIS_R="1", L_EAN=gs1("859000000010"), L_TYP_POL="Z", L_MNOZ="10.000",
+                L_CEN_JEDN_PRED_SL="10.00", L_CEN_JEDN_PO_SL="10.00", L_CELK_CEN_ZA_POL="100.00", L_SAZB_DPH="23.00",
+                L_MJ="PCE", L_DOD_SPEC="Testovací zboží A", L_DAN_DPH="23.00"),
+        edisone("LIN", L_CIS_R="2", L_EAN=gs1("859000000011"), L_TYP_POL="Z", L_MNOZ="4.000",
+                L_CEN_JEDN_PRED_SL="6.00", L_SLV_JEDN_ABS="1.00", L_CEN_JEDN_PO_SL="5.00", L_CELK_CEN_ZA_POL="20.00",
+                L_SAZB_DPH="19.00", L_MJ="PCE", L_DOD_SPEC="Testovací zboží B", L_DAN_DPH="3.80"),
+        edisone("TXT", TXT_1="Zapísaná v OR OS Bratislava I, oddiel Sro, vložka 1/B"),
+        edisone("SUM", ZAKL_DPH_0="0.00", ZAKL_DPH_1="20.00", ZAKL_DPH_2="100.00", CENA_BEZ_DPH_CELK="120.00",
+                SAZB_DPH_1="19.00", SAZB_DPH_2="23.00", DAN_DPH_1="3.80", DAN_DPH_2="23.00", DAN_DPH_CELK="26.80",
+                CEN_RADK_POL_CELK="120.00", FAKT_CELK="146.80", K_UHRADE="146.80", POC_RADK="2"),
+    ]) + "\r\n"
+
+
+if __name__ == "__main__":
+    (OUT / "edisone_d96a_invoice.txt").write_bytes(edisone_invoice().encode("cp1250"))
+    (OUT / "edisone_d96a_creditnote.txt").write_bytes(edisone_invoice(credit=True).encode("cp1250"))
+    print("written edisone_d96a_*.txt")

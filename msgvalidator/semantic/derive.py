@@ -137,6 +137,16 @@ def gln_endpoint_at(ctx_nodes, args, header_nodes, ctx_values):
     return None
 
 
+def gln_id_at(ctx_nodes, args, header_nodes, ctx_values):
+    """Party identifier with scheme 0088 only when the value really is a 13-digit GLN.
+    ERP exports often put a DIČ / own code into a field typed 'EAN' – that must not become a GLN (PEPPOL-COMMON-R040)."""
+    for seg, v in _at(ctx_nodes, header_nodes, args):
+        v = v.replace(" ", "")
+        if v.isdigit() and len(v) == 13:
+            return {"value": v, "scheme": "0088", "seg": seg, "how": "mapped"}
+    return None
+
+
 def vat_category_from_rate_at(ctx_nodes, args, header_nodes, ctx_values):
     """S for a positive rate, AE when a reverse-charge flag (args.flag_path/flag) says so, Z/E/O ambiguous for 0 %."""
     if args.get("flag_path"):
@@ -311,7 +321,28 @@ def tax_from_base_rate(ctx_nodes, args, header_nodes, ctx_values):
             "how": "derived", "note": "Daň dopočtena: základ × sazba."}
 
 
+def sum_amounts_at(ctx_nodes, args, header_nodes, ctx_values):
+    """Sum of several amount fields (each a nested {path, value} argument), e.g. VAT in the accounting currency
+    (BT-111) spread over tax groups. None when none of the fields carries a number."""
+    total, first, used = Decimal(0), None, 0
+    for spec in args.values():
+        if not (isinstance(spec, dict) and "path" in spec):
+            continue
+        # with scope: summary the records (e.g. ERT) are in the summary scope = ctx_nodes, not in the header
+        for seg, v in _at(ctx_nodes, list(ctx_nodes) + list(header_nodes), spec):
+            n = _num(v)
+            if n is not None:
+                total += n
+                used += 1
+                first = first or seg
+    if not used:
+        return None
+    return {"value": _fmt(total, 2), "seg": first, "how": "derived"}
+
+
 DERIVERS = {
+    "sum_amounts_at": sum_amounts_at,
+    "gln_id_at": gln_id_at,
     "rate_from_tax_at": rate_from_tax_at,
     "vat_category_from_ctx": vat_category_from_ctx,
     "tax_from_base_rate": tax_from_base_rate,

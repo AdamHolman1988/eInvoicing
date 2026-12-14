@@ -1,0 +1,2260 @@
+{
+ "id": "edisone_inhouse_invoic_d96a",
+ "label": "EDISONE INHOUSE INVOIC D96A",
+ "family": "EDISONE-INHOUSE",
+ "message": "INVOIC",
+ "version": "D96A",
+ "source": "GRiT - Specifikace zprávy INVOICE EDISONE INHOUSE.xls (list PDP + RECYKLAČNÍ PŘÍSPĚVKY, 1.4.2015)",
+ "encoding": "cp1250",
+ "tag": {
+  "start": 1,
+  "end": 3
+ },
+ "message_start": [
+  "SYS",
+  "HDR"
+ ],
+ "ref_field": [
+  "HDR",
+  "CIS_DOKL"
+ ],
+ "structure": [
+  {
+   "tag": "SYS",
+   "min": 0,
+   "max": 1
+  },
+  {
+   "tag": "HDR",
+   "min": 1,
+   "max": 1
+  },
+  {
+   "tag": "HDD",
+   "min": 1,
+   "max": 1
+  },
+  {
+   "tag": "LIN",
+   "min": 1,
+   "max": 25000
+  },
+  {
+   "tag": "TXT",
+   "min": 0,
+   "max": 1
+  },
+  {
+   "tag": "REG",
+   "min": 0,
+   "max": 1
+  },
+  {
+   "tag": "SUM",
+   "min": 1,
+   "max": 1,
+   "summary": true
+  },
+  {
+   "tag": "ERT",
+   "min": 0,
+   "max": 1,
+   "summary": true
+  }
+ ],
+ "unpivot": {
+  "VAT": {
+   "from": "SUM",
+   "label": "rekapitulace DPH (ze SUM)",
+   "fields": [
+    "SKUPINA",
+    "ZAKLAD",
+    "SAZBA",
+    "DAN",
+    "KAT"
+   ],
+   "rows": [
+    {
+     "SKUPINA": "=0",
+     "ZAKLAD": "ZAKL_DPH_0",
+     "SAZBA": "=0",
+     "DAN": "=0"
+    },
+    {
+     "SKUPINA": "=1",
+     "ZAKLAD": "ZAKL_DPH_1",
+     "SAZBA": "SAZB_DPH_1",
+     "DAN": "DAN_DPH_1"
+    },
+    {
+     "SKUPINA": "=1.2",
+     "ZAKLAD": "ZAKL_DPH_12",
+     "SAZBA": "SAZB_DPH_12",
+     "DAN": "DAN_DPH_12"
+    },
+    {
+     "SKUPINA": "=2",
+     "ZAKLAD": "ZAKL_DPH_2",
+     "SAZBA": "SAZB_DPH_2",
+     "DAN": "DAN_DPH_2"
+    },
+    {
+     "SKUPINA": "=PDP 1",
+     "ZAKLAD": "ZAKL_PDP_1",
+     "SAZBA": "=0",
+     "DAN": "=0",
+     "KAT": "=AE"
+    },
+    {
+     "SKUPINA": "=PDP 1.2",
+     "ZAKLAD": "ZAKL_PDP_12",
+     "SAZBA": "=0",
+     "DAN": "=0",
+     "KAT": "=AE"
+    },
+    {
+     "SKUPINA": "=PDP 2",
+     "ZAKLAD": "ZAKL_PDP_2",
+     "SAZBA": "=0",
+     "DAN": "=0",
+     "KAT": "=AE"
+    }
+   ],
+   "skip_if_zero": [
+    "ZAKLAD",
+    "DAN"
+   ]
+  },
+  "SLV": {
+   "from": "SUM",
+   "label": "sleva na doklad (ze SUM)",
+   "fields": [
+    "SKUPINA",
+    "PROC",
+    "ABS",
+    "SAZBA"
+   ],
+   "rows": [
+    {
+     "SKUPINA": "=0",
+     "PROC": "SL_PROC_0",
+     "ABS": "SL_ABS_0",
+     "SAZBA": "=0"
+    },
+    {
+     "SKUPINA": "=1",
+     "PROC": "SL_PROC_1",
+     "ABS": "SL_ABS_1",
+     "SAZBA": "SAZB_DPH_1"
+    },
+    {
+     "SKUPINA": "=1.2",
+     "PROC": "SL_PROC_12",
+     "ABS": "SL_ABS_12",
+     "SAZBA": "SAZB_DPH_12"
+    },
+    {
+     "SKUPINA": "=2",
+     "PROC": "SL_PROC_2",
+     "ABS": "SL_ABS_2",
+     "SAZBA": "SAZB_DPH_2"
+    },
+    {
+     "SKUPINA": "=celkem",
+     "PROC": "SL_PROC",
+     "ABS": "SL_ABS"
+    }
+   ],
+   "skip_if_zero": [
+    "ABS"
+   ]
+  },
+  "PRI": {
+   "from": "SUM",
+   "label": "přirážka na doklad (ze SUM)",
+   "fields": [
+    "SKUPINA",
+    "PROC",
+    "ABS",
+    "SAZBA"
+   ],
+   "rows": [
+    {
+     "SKUPINA": "=0",
+     "PROC": "PR_PROC_0",
+     "ABS": "PR_ABS_0",
+     "SAZBA": "=0"
+    },
+    {
+     "SKUPINA": "=1",
+     "PROC": "PR_PROC_1",
+     "ABS": "PR_ABS_1",
+     "SAZBA": "SAZB_DPH_1"
+    },
+    {
+     "SKUPINA": "=1.2",
+     "PROC": "PR_PROC_12",
+     "ABS": "PR_ABS_12",
+     "SAZBA": "SAZB_DPH_12"
+    },
+    {
+     "SKUPINA": "=2",
+     "PROC": "PR_PROC_2",
+     "ABS": "PR_ABS_2",
+     "SAZBA": "SAZB_DPH_2"
+    },
+    {
+     "SKUPINA": "=celkem",
+     "PROC": "PR_PROC",
+     "ABS": "PR_ABS"
+    }
+   ],
+   "skip_if_zero": [
+    "ABS"
+   ]
+  },
+  "LFE": {
+   "from": "LIN",
+   "parent": "LIN",
+   "label": "poplatek na řádku (z LIN)",
+   "fields": [
+    "KOD",
+    "CASTKA",
+    "NA_JEDNOTKU",
+    "MJ",
+    "TYP"
+   ],
+   "rows": [
+    {
+     "KOD": "=AEO",
+     "CASTKA": "L_RECYKL_CELK",
+     "NA_JEDNOTKU": "L_RECYKL_JEDN",
+     "MJ": "L_RECYKL_MJ",
+     "TYP": "L_RECYKL_TYP"
+    },
+    {
+     "KOD": "=AEP",
+     "CASTKA": "L_AUTOR_CELK",
+     "NA_JEDNOTKU": "L_AUTOR_JEDN",
+     "MJ": "L_AUTOR_MJ",
+     "TYP": "L_AUTOR_TYP"
+    }
+   ],
+   "skip_if_zero": [
+    "CASTKA"
+   ]
+  }
+ },
+ "records": {
+  "SYS": {
+   "label": "Systémový záznam",
+   "fields": [
+    {
+     "n": 1,
+     "name": "TAG",
+     "label": "uvození SYS",
+     "type": "Char",
+     "start": 1,
+     "end": 3,
+     "req": true
+    },
+    {
+     "n": 2,
+     "name": "PARTNER_EAN",
+     "label": "Identifikace partnera (EAN centrály)",
+     "type": "Char",
+     "start": 4,
+     "end": 17,
+     "req": true
+    },
+    {
+     "n": 3,
+     "name": "STANDARD",
+     "label": "Standard (E)",
+     "type": "Char",
+     "start": 18,
+     "end": 18,
+     "req": true
+    },
+    {
+     "n": 4,
+     "name": "VERZE",
+     "label": "Verze (D  96A)",
+     "type": "Char",
+     "start": 19,
+     "end": 24,
+     "req": true
+    },
+    {
+     "n": 5,
+     "name": "ZPRAVA",
+     "label": "Zpráva (INVOIC)",
+     "type": "Char",
+     "start": 25,
+     "end": 30,
+     "req": true
+    },
+    {
+     "n": 6,
+     "name": "TEST",
+     "label": "Test identifikátor (T/P)",
+     "type": "Char",
+     "start": 31,
+     "end": 31,
+     "req": true
+    }
+   ]
+  },
+  "HDR": {
+   "label": "Hlavička faktury",
+   "fields": [
+    {
+     "n": 1,
+     "name": "TAG",
+     "label": "Uvození \"HDR\"",
+     "type": "Char",
+     "start": 1,
+     "end": 3,
+     "req": true,
+     "note": "\"HDR\""
+    },
+    {
+     "n": 2,
+     "name": "CIS_DOKL",
+     "label": "Číslo dokladu (daňového dokladu)",
+     "type": "Char",
+     "start": 4,
+     "end": 18,
+     "req": true
+    },
+    {
+     "n": 3,
+     "name": "DRUH_DOKL",
+     "label": "Druh dokladu (název) - kód",
+     "type": "Char",
+     "start": 19,
+     "end": 21,
+     "req": true
+    },
+    {
+     "n": 4,
+     "name": "FN_ZPR",
+     "label": "Funkce zprávy - kód",
+     "type": "Char",
+     "start": 22,
+     "end": 24,
+     "req": true,
+     "note": "9 - originál"
+    },
+    {
+     "n": 5,
+     "name": "DAT_VYST",
+     "label": "Datum vystavení",
+     "type": "Date",
+     "start": 25,
+     "end": 32,
+     "req": true,
+     "note": "Formát YYYYMMDD"
+    },
+    {
+     "n": 6,
+     "name": "DAT_UZP",
+     "label": "Datum uskutečnění zdanitelného plnění",
+     "type": "Date",
+     "start": 33,
+     "end": 40,
+     "req": true,
+     "note": "Formát YYYYMMDD"
+    },
+    {
+     "n": 7,
+     "name": "DAT_VYSKL",
+     "label": "Datum vyskladnění",
+     "type": "Date",
+     "start": 41,
+     "end": 48,
+     "req": true,
+     "cond": true,
+     "note": "Formát YYYYMMDD"
+    },
+    {
+     "n": 8,
+     "name": "DAT_DOD",
+     "label": "Datum dodání",
+     "type": "Date",
+     "start": 49,
+     "end": 56,
+     "note": "Formát YYYYMMDD"
+    },
+    {
+     "n": 9,
+     "name": "FKT_OD_DAT",
+     "label": "Fakturace od: (pro summární fakturu)",
+     "type": "Date",
+     "start": 57,
+     "end": 64,
+     "note": "Formát YYYYMMDD"
+    },
+    {
+     "n": 10,
+     "name": "FKT_DO_DAT",
+     "label": "Fakturace do: (pro summární fakturu)",
+     "type": "Date",
+     "start": 65,
+     "end": 72,
+     "note": "Formát YYYYMMDD"
+    },
+    {
+     "n": 11,
+     "name": "DAT_SPLAT",
+     "label": "Datum splatnosti",
+     "type": "Date",
+     "start": 73,
+     "end": 80,
+     "note": "Formát YYYYMMDD"
+    },
+    {
+     "n": 12,
+     "name": "ZPUS_UHR",
+     "label": "Způsob úhrady - kód",
+     "type": "Char",
+     "start": 81,
+     "end": 83
+    },
+    {
+     "n": 13,
+     "name": "CIS_SML",
+     "label": "Číslo smlouvy",
+     "type": "Char",
+     "start": 84,
+     "end": 98
+    },
+    {
+     "n": 14,
+     "name": "CIS_OBJ_ZAK",
+     "label": "Číslo objednávky zákazníka",
+     "type": "Char",
+     "start": 99,
+     "end": 113
+    },
+    {
+     "n": 15,
+     "name": "DAT_OBJ_ZAK",
+     "label": "Datum vystavení objednávky",
+     "type": "Date",
+     "start": 114,
+     "end": 121,
+     "note": "Formát YYYYMMDD"
+    },
+    {
+     "n": 16,
+     "name": "CIS_OBJ_DODAV",
+     "label": "Číslo objednávky u dodavatele",
+     "type": "Char",
+     "start": 122,
+     "end": 136
+    },
+    {
+     "n": 17,
+     "name": "DAT_OBJ_DODAV",
+     "label": "Datum přijetí objednávky u dodavatele",
+     "type": "Date",
+     "start": 137,
+     "end": 144,
+     "note": "Formát YYYYMMDD"
+    },
+    {
+     "n": 18,
+     "name": "CIS_DOD_LIST",
+     "label": "Číslo dodacího listu",
+     "type": "Char",
+     "start": 145,
+     "end": 159
+    },
+    {
+     "n": 19,
+     "name": "DAT_DOD_LIST",
+     "label": "Datum vystavení dodacího listu",
+     "type": "Date",
+     "start": 160,
+     "end": 167,
+     "note": "Formát YYYYMMDD"
+    },
+    {
+     "n": 20,
+     "name": "VYZN_REF_CIS_FKT",
+     "label": "Význam ref. čísla faktury",
+     "type": "Char",
+     "start": 168,
+     "end": 170
+    },
+    {
+     "n": 21,
+     "name": "REF_CIS_FKT",
+     "label": "Referenční číslo faktury (zálohové f. apod.)",
+     "type": "Char",
+     "start": 171,
+     "end": 185
+    },
+    {
+     "n": 22,
+     "name": "DAT_REF_CIS_FKT",
+     "label": "Datum vztahující se k ref. číslu fakktury",
+     "type": "Date",
+     "start": 186,
+     "end": 193,
+     "note": "Formát YYYYMMDD"
+    },
+    {
+     "n": 23,
+     "name": "DEALER_KAT",
+     "label": "Dealerská kategorie",
+     "type": "Char",
+     "start": 194,
+     "end": 208
+    },
+    {
+     "n": 24,
+     "name": "EAN_KUP",
+     "label": "EAN kupujícího - odběratele",
+     "type": "Char",
+     "start": 209,
+     "end": 225,
+     "req": true,
+     "note": "EAN kód 13 míst"
+    },
+    {
+     "n": 25,
+     "name": "ICO_KUP",
+     "label": "IČO kupujícího - odběratele",
+     "type": "Char",
+     "start": 226,
+     "end": 240,
+     "req": true
+    },
+    {
+     "n": 26,
+     "name": "DIC_KUP",
+     "label": "DIČ kupujícího - odběratele",
+     "type": "Char",
+     "start": 241,
+     "end": 255,
+     "req": true
+    },
+    {
+     "n": 27,
+     "name": "EAN_OBJ",
+     "label": "EAN objednatele",
+     "type": "Char",
+     "start": 256,
+     "end": 272,
+     "note": "EAN kód 13 míst"
+    },
+    {
+     "n": 28,
+     "name": "EAN_MD",
+     "label": "EAN místa dodání",
+     "type": "Char",
+     "start": 273,
+     "end": 289,
+     "note": "EAN kód 13 míst"
+    },
+    {
+     "n": 29,
+     "name": "EAN_FAKT_MISTA",
+     "label": "EAN fakturačního místa",
+     "type": "Char",
+     "start": 290,
+     "end": 306,
+     "note": "EAN kód 13 míst"
+    },
+    {
+     "n": 30,
+     "name": "EAN_DOD",
+     "label": "EAN dodavatele",
+     "type": "Char",
+     "start": 307,
+     "end": 323,
+     "req": true,
+     "note": "EAN kód 13 míst"
+    },
+    {
+     "n": 31,
+     "name": "ICO_DOD",
+     "label": "IČO dodavatele",
+     "type": "Char",
+     "start": 324,
+     "end": 338,
+     "req": true
+    },
+    {
+     "n": 32,
+     "name": "DIC_DOD",
+     "label": "DIČ dodavatele",
+     "type": "Char",
+     "start": 339,
+     "end": 353,
+     "req": true
+    },
+    {
+     "n": 33,
+     "name": "EAN_SKLAD_DOD",
+     "label": "EAN distribučního skladu dodavatele",
+     "type": "Char",
+     "start": 354,
+     "end": 370,
+     "note": "EAN kód 13 míst"
+    },
+    {
+     "n": 34,
+     "name": "CIS_BNK_UCT_DOD",
+     "label": "Číslo bank. účtu dodavatele",
+     "type": "Char",
+     "start": 371,
+     "end": 387
+    },
+    {
+     "n": 35,
+     "name": "KOD_BANKY",
+     "label": "Směrový kód banky",
+     "type": "Char",
+     "start": 388,
+     "end": 391
+    },
+    {
+     "n": 36,
+     "name": "KONST_SYMB",
+     "label": "Konstantní symbol platby",
+     "type": "Char",
+     "start": 392,
+     "end": 395
+    },
+    {
+     "n": 37,
+     "name": "VAR_SYMB_PLAT",
+     "label": "Variabilní symbol platby",
+     "type": "Char",
+     "start": 396,
+     "end": 405
+    },
+    {
+     "n": 38,
+     "name": "SPEC_SYMB",
+     "label": "Specifický symbol platby",
+     "type": "Char",
+     "start": 406,
+     "end": 415
+    },
+    {
+     "n": 39,
+     "name": "KOD_MENY",
+     "label": "Kód měny faktury",
+     "type": "Char",
+     "start": 416,
+     "end": 418,
+     "note": "\"CZK\""
+    },
+    {
+     "n": 40,
+     "name": "KOD_MENY_PREPOCTU",
+     "label": "Kód měny přepočtené (většinou do místní měny)",
+     "type": "Char",
+     "start": 419,
+     "end": 421,
+     "req": true,
+     "cond": true,
+     "note": "Pro případ faktury v cizí měně, např. CZK"
+    },
+    {
+     "n": 41,
+     "name": "DAT_KURZU",
+     "label": "Datum kurzu pro přepočet měny",
+     "type": "Date",
+     "start": 422,
+     "end": 429,
+     "req": true,
+     "cond": true,
+     "note": "Pro případ faktury v cizí měně, formát YYYYMMDD"
+    },
+    {
+     "n": 42,
+     "name": "KURZ",
+     "label": "Kurz přepočtu měny (např. na místní měnu)",
+     "type": "Num",
+     "start": 430,
+     "end": 437,
+     "req": true,
+     "cond": true,
+     "note": "Pro případ faktury v cizí měně"
+    },
+    {
+     "n": 43,
+     "name": "KURZ_JEDN",
+     "label": "Počet jednotek pro převodní kurz",
+     "type": "Num",
+     "start": 438,
+     "end": 441,
+     "note": "Pro případ faktury v cizí měně, většinou hodnota 1"
+    },
+    {
+     "n": 44,
+     "name": "IBAN",
+     "label": "IBAN - mezinárodní číslo účtu",
+     "type": "Char",
+     "start": 442,
+     "end": 475
+    },
+    {
+     "n": 45,
+     "name": "NAZEV_BANKY",
+     "label": "Název banky",
+     "type": "Char",
+     "start": 476,
+     "end": 545
+    },
+    {
+     "n": 46,
+     "name": "SWIFT",
+     "label": "SWIFT - BIC kód banky",
+     "type": "Char",
+     "start": 546,
+     "end": 556
+    },
+    {
+     "n": 47,
+     "name": "INT_KOD_DODAV",
+     "label": "Interní kód dodavatele u kupujícího",
+     "type": "Char",
+     "start": 557,
+     "end": 591
+    },
+    {
+     "n": 48,
+     "name": "PRENES_DPH",
+     "label": "Příznak přenesení daňové povinnosti",
+     "type": "Char",
+     "start": 592,
+     "end": 594,
+     "note": "Je-li na faktuře relevantní, vyplnit příznak \"AE\""
+    }
+   ]
+  },
+  "HDD": {
+   "label": "Hlavička – textové údaje (jména, adresy)",
+   "fields": [
+    {
+     "n": 1,
+     "name": "TAG",
+     "label": "Uvození \"HDD\"",
+     "type": "Char",
+     "start": 1,
+     "end": 3,
+     "req": true,
+     "note": "\"HDD\""
+    },
+    {
+     "n": 2,
+     "name": "KUP_JM_1",
+     "label": "Kupující - obchodní jméno - 1",
+     "type": "Char",
+     "start": 4,
+     "end": 38,
+     "req": true
+    },
+    {
+     "n": 3,
+     "name": "KUP_JM_2",
+     "label": "Kupující - obchodní jméno - 2",
+     "type": "Char",
+     "start": 39,
+     "end": 73
+    },
+    {
+     "n": 4,
+     "name": "KUP_JM_3",
+     "label": "Kupující - obchodní jméno - 3",
+     "type": "Char",
+     "start": 74,
+     "end": 108
+    },
+    {
+     "n": 5,
+     "name": "KUP_JM_4",
+     "label": "Kupující - obchodní jméno - 4",
+     "type": "Char",
+     "start": 109,
+     "end": 143
+    },
+    {
+     "n": 6,
+     "name": "KUP_JM_5",
+     "label": "Kupující - obchodní jméno - 5",
+     "type": "Char",
+     "start": 144,
+     "end": 178
+    },
+    {
+     "n": 7,
+     "name": "KUP_UL_1",
+     "label": "Kupující - adresa - ulice a číslo - 1",
+     "type": "Char",
+     "start": 179,
+     "end": 213,
+     "req": true
+    },
+    {
+     "n": 8,
+     "name": "KUP_UL_2",
+     "label": "Kupující - adresa - ulice a číslo - 2",
+     "type": "Char",
+     "start": 214,
+     "end": 248
+    },
+    {
+     "n": 9,
+     "name": "KUP_UL_3",
+     "label": "Kupující - adresa - ulice a číslo - 3",
+     "type": "Char",
+     "start": 249,
+     "end": 283
+    },
+    {
+     "n": 10,
+     "name": "KUP_UL_4",
+     "label": "Kupující - adresa - ulice a číslo - 4",
+     "type": "Char",
+     "start": 284,
+     "end": 318
+    },
+    {
+     "n": 11,
+     "name": "KUP_MESTO",
+     "label": "Kupující - adresa - místo",
+     "type": "Char",
+     "start": 319,
+     "end": 353
+    },
+    {
+     "n": 12,
+     "name": "KUP_PSC",
+     "label": "Kupující - adresa - PSČ",
+     "type": "Char",
+     "start": 354,
+     "end": 359
+    },
+    {
+     "n": 13,
+     "name": "DOD_JM_1",
+     "label": "Dodavatel - obchodní jméno - 1",
+     "type": "Char",
+     "start": 360,
+     "end": 394,
+     "req": true
+    },
+    {
+     "n": 14,
+     "name": "DOD_JM_2",
+     "label": "Dodavatel - obchodní jméno - 2",
+     "type": "Char",
+     "start": 395,
+     "end": 429
+    },
+    {
+     "n": 15,
+     "name": "DOD_JM_3",
+     "label": "Dodavatel - obchodní jméno - 3",
+     "type": "Char",
+     "start": 430,
+     "end": 464
+    },
+    {
+     "n": 16,
+     "name": "DOD_JM_4",
+     "label": "Dodavatel - obchodní jméno - 4",
+     "type": "Char",
+     "start": 465,
+     "end": 499
+    },
+    {
+     "n": 17,
+     "name": "DOD_JM_5",
+     "label": "Dodavatel - obchodní jméno - 5",
+     "type": "Char",
+     "start": 500,
+     "end": 534
+    },
+    {
+     "n": 18,
+     "name": "DOD_UL_1",
+     "label": "Dodavatel - adresa - ulice a číslo - 1",
+     "type": "Char",
+     "start": 535,
+     "end": 569,
+     "req": true
+    },
+    {
+     "n": 19,
+     "name": "DOD_UL_2",
+     "label": "Dodavatel - adresa - ulice a číslo - 2",
+     "type": "Char",
+     "start": 570,
+     "end": 604
+    },
+    {
+     "n": 20,
+     "name": "DOD_UL_3",
+     "label": "Dodavatel - adresa - ulice a číslo - 3",
+     "type": "Char",
+     "start": 605,
+     "end": 639
+    },
+    {
+     "n": 21,
+     "name": "DOD_UL_4",
+     "label": "Dodavatel - adresa - ulice a číslo - 4",
+     "type": "Char",
+     "start": 640,
+     "end": 674
+    },
+    {
+     "n": 22,
+     "name": "DOD_MESTO",
+     "label": "Dodavatel - adresa - místo",
+     "type": "Char",
+     "start": 675,
+     "end": 709
+    },
+    {
+     "n": 23,
+     "name": "DOD_PSC",
+     "label": "Dodavatel - adresa - PSČ",
+     "type": "Char",
+     "start": 710,
+     "end": 715
+    },
+    {
+     "n": 24,
+     "name": "MD_JM_1",
+     "label": "Místo dodání - obchodní jméno - 1",
+     "type": "Char",
+     "start": 716,
+     "end": 750
+    },
+    {
+     "n": 25,
+     "name": "MD_JM_2",
+     "label": "Místo dodání - obchodní jméno - 2",
+     "type": "Char",
+     "start": 751,
+     "end": 785
+    },
+    {
+     "n": 26,
+     "name": "MD_JM_3",
+     "label": "Místo dodání - obchodní jméno - 3",
+     "type": "Char",
+     "start": 786,
+     "end": 820
+    },
+    {
+     "n": 27,
+     "name": "MD_JM_4",
+     "label": "Místo dodání - obchodní jméno - 4",
+     "type": "Char",
+     "start": 821,
+     "end": 855
+    },
+    {
+     "n": 28,
+     "name": "MD_JM_5",
+     "label": "Místo dodání - obchodní jméno - 5",
+     "type": "Char",
+     "start": 856,
+     "end": 890
+    },
+    {
+     "n": 29,
+     "name": "MD_UL_1",
+     "label": "Místo dodání - adresa - ulice a číslo - 1",
+     "type": "Char",
+     "start": 891,
+     "end": 925
+    },
+    {
+     "n": 30,
+     "name": "MD_UL_2",
+     "label": "Místo dodání - adresa - ulice a číslo - 2",
+     "type": "Char",
+     "start": 926,
+     "end": 960
+    },
+    {
+     "n": 31,
+     "name": "MD_UL_3",
+     "label": "Místo dodání - adresa - ulice a číslo - 3",
+     "type": "Char",
+     "start": 961,
+     "end": 995
+    },
+    {
+     "n": 32,
+     "name": "MD_UL_4",
+     "label": "Místo dodání - adresa - ulice a číslo - 4",
+     "type": "Char",
+     "start": 996,
+     "end": 1030
+    },
+    {
+     "n": 33,
+     "name": "MD_MESTO",
+     "label": "Místo dodání - adresa - místo",
+     "type": "Char",
+     "start": 1031,
+     "end": 1065
+    },
+    {
+     "n": 34,
+     "name": "MD_PSC",
+     "label": "Místo dodání - adresa - PSČ",
+     "type": "Char",
+     "start": 1066,
+     "end": 1071
+    },
+    {
+     "n": 35,
+     "name": "KUP_ZEME",
+     "label": "Kupující - adresa - kód země",
+     "type": "Char",
+     "start": 1072,
+     "end": 1074
+    },
+    {
+     "n": 36,
+     "name": "DOD_ZEME",
+     "label": "Dodavatel - adresa - kód země",
+     "type": "Char",
+     "start": 1075,
+     "end": 1077
+    },
+    {
+     "n": 37,
+     "name": "MD_ZEME",
+     "label": "Místo dodání - adresa - kód země",
+     "type": "Char",
+     "start": 1078,
+     "end": 1080
+    }
+   ]
+  },
+  "LIN": {
+   "label": "Řádek faktury",
+   "fields": [
+    {
+     "n": 1,
+     "name": "TAG",
+     "label": "Uvození \"LIN\"",
+     "type": "Char",
+     "start": 1,
+     "end": 3,
+     "req": true,
+     "note": "\"LIN\""
+    },
+    {
+     "n": 2,
+     "name": "L_CIS_R",
+     "label": "Číslo řádku",
+     "type": "Num",
+     "start": 4,
+     "end": 9,
+     "req": true
+    },
+    {
+     "n": 3,
+     "name": "L_EAN",
+     "label": "EAN zboží",
+     "type": "Char",
+     "start": 10,
+     "end": 34,
+     "req": true,
+     "note": "EAN kód"
+    },
+    {
+     "n": 4,
+     "name": "L_CIS_ZBO_DOD",
+     "label": "Číslo zboží dodavatele",
+     "type": "Char",
+     "start": 35,
+     "end": 59
+    },
+    {
+     "n": 5,
+     "name": "L_TYP_POL",
+     "label": "Typ položky",
+     "type": "Char",
+     "start": 60,
+     "end": 62,
+     "note": "Z - zboží, O - obaly"
+    },
+    {
+     "n": 6,
+     "name": "L_MNOZ",
+     "label": "Množství",
+     "type": "Num",
+     "start": 63,
+     "end": 74,
+     "dec": 3,
+     "req": true,
+     "note": "Délka 12 včetně 3 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 7,
+     "name": "L_CEN_JEDN_PRED_SL",
+     "label": "Cena za jednotku před odečtením slev",
+     "type": "Num",
+     "start": 75,
+     "end": 86,
+     "dec": 2,
+     "req": true,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 8,
+     "name": "L_SLEVA_PROC",
+     "label": "Sleva na položce",
+     "type": "Num",
+     "start": 87,
+     "end": 93,
+     "dec": 3,
+     "note": "Délka 7 včetně 3 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 9,
+     "name": "L_SLV_JEDN_ABS",
+     "label": "Částka slevy na jednotku (absolutně)",
+     "type": "Num",
+     "start": 94,
+     "end": 105
+    },
+    {
+     "n": 10,
+     "name": "L_CEN_JEDN_PO_SL",
+     "label": "Cena za jednotku po odečtení slev",
+     "type": "Num",
+     "start": 106,
+     "end": 117,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 11,
+     "name": "L_CELK_CEN_ZA_POL",
+     "label": "Celková cena za položku",
+     "type": "Num",
+     "start": 118,
+     "end": 129,
+     "dec": 2,
+     "req": true,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 12,
+     "name": "L_SAZB_DPH",
+     "label": "Sazba DPH",
+     "type": "Num",
+     "start": 130,
+     "end": 134,
+     "dec": 2,
+     "req": true,
+     "note": "Délka 5 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 13,
+     "name": "L_MJ",
+     "label": "Fakturační měrná jednotka",
+     "type": "Char",
+     "start": 135,
+     "end": 137
+    },
+    {
+     "n": 14,
+     "name": "L_POC_SPOTR_JEDN",
+     "label": "Počet spotřebitelských jedn. ve fakt. jedn.",
+     "type": "Num",
+     "start": 138,
+     "end": 149,
+     "dec": 3,
+     "note": "Délka 12 včetně 3 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 15,
+     "name": "L_SPD_SKUP",
+     "label": "Skupina spotřební daně-kód",
+     "type": "Char",
+     "start": 150,
+     "end": 164,
+     "req": true,
+     "cond": true
+    },
+    {
+     "n": 16,
+     "name": "L_SPD_ZAKLAD",
+     "label": "Základ pro spotřební daň (množství)",
+     "type": "Num",
+     "start": 165,
+     "end": 176,
+     "dec": 3,
+     "req": true,
+     "cond": true,
+     "note": "Délka 12 včetně 3 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 17,
+     "name": "L_SPD_CASTKA",
+     "label": "Částka spotřební daně",
+     "type": "Num",
+     "start": 177,
+     "end": 188,
+     "dec": 2,
+     "req": true,
+     "cond": true,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 18,
+     "name": "L_EAN_OBJ",
+     "label": "EAN objednatele",
+     "type": "Char",
+     "start": 189,
+     "end": 205,
+     "note": "EAN kód 13 míst"
+    },
+    {
+     "n": 19,
+     "name": "L_EAN_MD",
+     "label": "EAN místa dodání",
+     "type": "Char",
+     "start": 206,
+     "end": 222,
+     "note": "EAN kód 13 míst"
+    },
+    {
+     "n": 20,
+     "name": "L_DAT_DOD",
+     "label": "Datum dodání",
+     "type": "Date",
+     "start": 223,
+     "end": 230,
+     "note": "Formát YYYYMMDD"
+    },
+    {
+     "n": 21,
+     "name": "L_CIS_OBJ_ZAK",
+     "label": "Číslo objednávky zákazníka",
+     "type": "Char",
+     "start": 231,
+     "end": 245
+    },
+    {
+     "n": 22,
+     "name": "L_DAT_OBJ_ZAK",
+     "label": "Datum vystavení objednávky",
+     "type": "Date",
+     "start": 246,
+     "end": 253,
+     "note": "Formát YYYYMMDD"
+    },
+    {
+     "n": 23,
+     "name": "L_CIS_OBJ_DODAV",
+     "label": "Číslo objednávky u dodavatele",
+     "type": "Char",
+     "start": 254,
+     "end": 268
+    },
+    {
+     "n": 24,
+     "name": "L_DAT_OBJ_DODAV",
+     "label": "Datum přijetí objednávky u dodavatele",
+     "type": "Date",
+     "start": 269,
+     "end": 276,
+     "note": "Formát YYYYMMDD"
+    },
+    {
+     "n": 25,
+     "name": "L_CIS_DOD_LIST",
+     "label": "Číslo dodacího listu",
+     "type": "Char",
+     "start": 277,
+     "end": 291
+    },
+    {
+     "n": 26,
+     "name": "L_DAT_DOD_LIST",
+     "label": "Datum vystavení dodacího listu",
+     "type": "Date",
+     "start": 292,
+     "end": 299,
+     "note": "Formát YYYYMMDD"
+    },
+    {
+     "n": 27,
+     "name": "L_VYZN_REF_FKT",
+     "label": "Význam ref. čísla faktury",
+     "type": "Char",
+     "start": 300,
+     "end": 302
+    },
+    {
+     "n": 28,
+     "name": "L_REF_CIS_FKT",
+     "label": "Referenční číslo faktury (zálohové apod.)",
+     "type": "Char",
+     "start": 303,
+     "end": 317
+    },
+    {
+     "n": 29,
+     "name": "L_DAT_REF_FKT",
+     "label": "Datum vztahující se k ref. číslu fakktury",
+     "type": "Date",
+     "start": 318,
+     "end": 325,
+     "note": "Formát YYYYMMDD"
+    },
+    {
+     "n": 30,
+     "name": "L_SALDO_OBAL_CENA",
+     "label": "Stav salda vratných obalů za danou cenu",
+     "type": "Num",
+     "start": 326,
+     "end": 333,
+     "note": "Saldo obalů jednoho typu s danou výší zálohy"
+    },
+    {
+     "n": 31,
+     "name": "L_OBALY_DOD",
+     "label": "Obaly dodané",
+     "type": "Num",
+     "start": 334,
+     "end": 341
+    },
+    {
+     "n": 32,
+     "name": "L_OBALY_VRAC",
+     "label": "Obaly vrácené",
+     "type": "Num",
+     "start": 342,
+     "end": 349
+    },
+    {
+     "n": 33,
+     "name": "L_SALDO_OBAL_CELK",
+     "label": "Stav salda vrat. obalů jednoho typu celkem",
+     "type": "Num",
+     "start": 350,
+     "end": 357,
+     "note": "Saldo obalů jednoho typu celkem tj. i s rozdílnou zál."
+    },
+    {
+     "n": 34,
+     "name": "L_DOD_SPEC",
+     "label": "Dodatečná specifikace - volný text",
+     "type": "Char",
+     "start": 358,
+     "end": 427
+    },
+    {
+     "n": 35,
+     "name": "L_CIS_R_OBJ",
+     "label": "Číslo řádku objednávky zákazníka",
+     "type": "Char",
+     "start": 428,
+     "end": 433
+    },
+    {
+     "n": 36,
+     "name": "L_CIS_ZBO_KUP",
+     "label": "Číslo zboží podle kupujícího",
+     "type": "Char",
+     "start": 434,
+     "end": 458
+    },
+    {
+     "n": 37,
+     "name": "L_CELNI_SAZ",
+     "label": "Číslo zboží podle celního sazebníku",
+     "type": "Char",
+     "start": 459,
+     "end": 483
+    },
+    {
+     "n": 38,
+     "name": "L_DAN_DPH",
+     "label": "Částka DPH na řádku",
+     "type": "Num",
+     "start": 484,
+     "end": 495
+    },
+    {
+     "n": 39,
+     "name": "L_CELK_S_DPH",
+     "label": "Celková cena za položku s DPH",
+     "type": "Num",
+     "start": 496,
+     "end": 507
+    },
+    {
+     "n": 40,
+     "name": "L_SLEVA_CELK",
+     "label": "Celková částka slevy na řádku",
+     "type": "Num",
+     "start": 508,
+     "end": 519
+    },
+    {
+     "n": 41,
+     "name": "L_TXT_1",
+     "label": "Volný text - doplňkové informace 1",
+     "type": "Char",
+     "start": 520,
+     "end": 589
+    },
+    {
+     "n": 42,
+     "name": "L_TXT_2",
+     "label": "Volný text - doplňkové informace 2",
+     "type": "Char",
+     "start": 590,
+     "end": 659
+    },
+    {
+     "n": 43,
+     "name": "L_TXT_3",
+     "label": "Volný text - doplňkové informace 3",
+     "type": "Char",
+     "start": 660,
+     "end": 729
+    },
+    {
+     "n": 44,
+     "name": "L_TXT_4",
+     "label": "Volný text - doplňkové informace 4",
+     "type": "Char",
+     "start": 730,
+     "end": 799
+    },
+    {
+     "n": 45,
+     "name": "L_TXT_5",
+     "label": "Volný text - doplňkové informace 5",
+     "type": "Char",
+     "start": 800,
+     "end": 869
+    },
+    {
+     "n": 46,
+     "name": "L_PRENES_DPH",
+     "label": "Příznak přenesení daňové povinnosti",
+     "type": "Char",
+     "start": 870,
+     "end": 872,
+     "note": "Je-li na položce relevantní, vyplnit příznak \"AE\""
+    },
+    {
+     "n": 47,
+     "name": "L_HMOTNOST",
+     "label": "Celková hmotnost položky na řádku (množ. x hmotn./jedn.)",
+     "type": "Num",
+     "start": 873,
+     "end": 884,
+     "dec": 3,
+     "note": "Délka 12 včetně 3 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 48,
+     "name": "L_ZEM_PUV",
+     "label": "Kód země původu zboží",
+     "type": "Char",
+     "start": 885,
+     "end": 887,
+     "note": "Dle ISO 3166 dvouznakový kód, např. CZ,SK"
+    },
+    {
+     "n": 49,
+     "name": "L_RECYKL_CELK",
+     "label": "Recyklační příspěvek celkem za položku",
+     "type": "Num",
+     "start": 888,
+     "end": 899,
+     "dec": 4,
+     "note": "Délka 12 včetně max.4 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 50,
+     "name": "L_AUTOR_CELK",
+     "label": "Autorský příspěvek celkem za položku",
+     "type": "Num",
+     "start": 900,
+     "end": 911,
+     "dec": 4,
+     "note": "Délka 12 včetně max.4 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 51,
+     "name": "L_RECYKL_JEDN",
+     "label": "Recyklační příspěvek na jednotku",
+     "type": "Num",
+     "start": 912,
+     "end": 923,
+     "dec": 4,
+     "note": "Délka 12 včetně max.4 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 52,
+     "name": "L_AUTOR_JEDN",
+     "label": "Autorský příspěvek na jednotku",
+     "type": "Num",
+     "start": 924,
+     "end": 935,
+     "dec": 4,
+     "note": "Délka 12 včetně max.4 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 53,
+     "name": "L_RECYKL_MJ",
+     "label": "Recyklační příspěvek - měrná jednotka",
+     "type": "Char",
+     "start": 936,
+     "end": 938,
+     "note": "PCE, KGM, jiné dle EANCOM DE6411"
+    },
+    {
+     "n": 54,
+     "name": "L_AUTOR_MJ",
+     "label": "Autorský příspěvek - měrná jednotka",
+     "type": "Char",
+     "start": 939,
+     "end": 941,
+     "note": "PCE, KGM, jiné dle EANCOM DE6411"
+    },
+    {
+     "n": 55,
+     "name": "L_RECYKL_TYP",
+     "label": "Typ recyklačního příspěvku",
+     "type": "Char",
+     "start": 942,
+     "end": 976,
+     "note": "Typ příspěvku text např.\"Recyklační příspěvek\", nic"
+    },
+    {
+     "n": 56,
+     "name": "L_AUTOR_TYP",
+     "label": "Typ autorského příspěvku",
+     "type": "Char",
+     "start": 977,
+     "end": 1011,
+     "note": "Typ příspěvku text např.\"Autorský příspěvek\", nic"
+    }
+   ]
+  },
+  "TXT": {
+   "label": "Volné texty",
+   "fields": [
+    {
+     "n": 1,
+     "name": "TAG",
+     "label": "Uvození \"TXT\"",
+     "type": "Char",
+     "start": 1,
+     "end": 3,
+     "req": true,
+     "note": "\"TXT\""
+    },
+    {
+     "n": 2,
+     "name": "TXT_1",
+     "label": "Volný text 1 - kontakt. osoba., tel., fax atd.",
+     "type": "Char",
+     "start": 4,
+     "end": 73
+    },
+    {
+     "n": 3,
+     "name": "TXT_2",
+     "label": "Volný text 2 - kontakt. osoba., tel., fax atd.",
+     "type": "Char",
+     "start": 74,
+     "end": 143
+    },
+    {
+     "n": 4,
+     "name": "TXT_3",
+     "label": "Volný text 3 - kontakt. osoba., tel., fax atd.",
+     "type": "Char",
+     "start": 144,
+     "end": 213
+    },
+    {
+     "n": 5,
+     "name": "TXT_4",
+     "label": "Volný text 4 - kontakt. osoba., tel., fax atd.",
+     "type": "Char",
+     "start": 214,
+     "end": 283
+    },
+    {
+     "n": 6,
+     "name": "TXT_5",
+     "label": "Volný text 5 - kontakt. osoba., tel., fax atd.",
+     "type": "Char",
+     "start": 284,
+     "end": 353
+    },
+    {
+     "n": 7,
+     "name": "TXT_6",
+     "label": "Volný text 6 - kontakt. osoba., tel., fax atd.",
+     "type": "Char",
+     "start": 354,
+     "end": 423
+    },
+    {
+     "n": 8,
+     "name": "TXT_7",
+     "label": "Volný text 7 - kontakt. osoba., tel., fax atd.",
+     "type": "Char",
+     "start": 424,
+     "end": 493
+    },
+    {
+     "n": 9,
+     "name": "TXT_8",
+     "label": "Volný text 8 - kontakt. osoba., tel., fax atd.",
+     "type": "Char",
+     "start": 494,
+     "end": 563
+    },
+    {
+     "n": 10,
+     "name": "TXT_9",
+     "label": "Volný text 9 - kontakt. osoba., tel., fax atd.",
+     "type": "Char",
+     "start": 564,
+     "end": 633
+    },
+    {
+     "n": 11,
+     "name": "TXT_10",
+     "label": "Volný text 10 - kontakt. osoba., tel., fax atd.",
+     "type": "Char",
+     "start": 634,
+     "end": 703
+    }
+   ]
+  },
+  "REG": {
+   "label": "Texty ze zákona o DPH",
+   "fields": [
+    {
+     "n": 1,
+     "name": "TAG",
+     "label": "Uvození \"REG\"",
+     "type": "Char",
+     "start": 1,
+     "end": 3,
+     "req": true,
+     "note": "\"REG\""
+    },
+    {
+     "n": 2,
+     "name": "REG_TEXT",
+     "label": "Volné texty požadované ze zákona o DPH",
+     "type": "Char",
+     "start": 4,
+     "end": 515,
+     "note": "např. \"Daň odvede zákazník.\" pro fakturu s přenesenou daňovou povinností"
+    }
+   ]
+  },
+  "SUM": {
+   "label": "Sumární část",
+   "fields": [
+    {
+     "n": 1,
+     "name": "TAG",
+     "label": "Uvození „SUM\"",
+     "type": "Char",
+     "start": 1,
+     "end": 3,
+     "req": true,
+     "note": "\"SUM\""
+    },
+    {
+     "n": 2,
+     "name": "ZAKL_DPH_0",
+     "label": "Základ daňové skupiny 0 (osvobozeno)",
+     "type": "Num",
+     "start": 4,
+     "end": 15,
+     "dec": 2,
+     "req": true,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 3,
+     "name": "ZAKL_DPH_1",
+     "label": "Základ daňové skupiny 1 (snížená)",
+     "type": "Num",
+     "start": 16,
+     "end": 27,
+     "dec": 2,
+     "req": true,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 4,
+     "name": "ZAKL_DPH_2",
+     "label": "Základ daňové skupiny 2 (základní)",
+     "type": "Num",
+     "start": 28,
+     "end": 39,
+     "dec": 2,
+     "req": true,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 5,
+     "name": "CENA_BEZ_DPH_CELK",
+     "label": "Cena bez DPH celkem",
+     "type": "Num",
+     "start": 40,
+     "end": 51,
+     "dec": 2,
+     "req": true,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 6,
+     "name": "SAZB_DPH_1",
+     "label": "Sazba DPH skupiny 1 (snížená)",
+     "type": "Num",
+     "start": 52,
+     "end": 56,
+     "dec": 2,
+     "req": true,
+     "note": "Délka 5 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 7,
+     "name": "SAZB_DPH_2",
+     "label": "Sazba DPH skupiny 2 (základní)",
+     "type": "Num",
+     "start": 57,
+     "end": 61,
+     "dec": 2,
+     "req": true,
+     "note": "Délka 5 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 8,
+     "name": "DAN_DPH_1",
+     "label": "DPH daň. skupiny 1 ( vypočtená daň )",
+     "type": "Num",
+     "start": 62,
+     "end": 73,
+     "dec": 2,
+     "req": true,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 9,
+     "name": "DAN_DPH_2",
+     "label": "DPH daň. skupiny 2 ( vypočtená daň )",
+     "type": "Num",
+     "start": 74,
+     "end": 85,
+     "dec": 2,
+     "req": true,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 10,
+     "name": "DAN_DPH_CELK",
+     "label": "DPH daň celkem",
+     "type": "Num",
+     "start": 86,
+     "end": 97,
+     "dec": 2,
+     "req": true,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 11,
+     "name": "SPOTR_DAN_CELK",
+     "label": "Spotřební daň celkem (Kč)",
+     "type": "Num",
+     "start": 98,
+     "end": 109,
+     "dec": 2,
+     "req": true,
+     "cond": true,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 12,
+     "name": "MNOZ_CELK",
+     "label": "Množství celkem",
+     "type": "Num",
+     "start": 110,
+     "end": 121,
+     "dec": 3,
+     "note": "Délka 12 včetně 3 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 13,
+     "name": "CEN_RADK_POL_CELK",
+     "label": "Řádkové položky celkem - cena celkem za položky",
+     "type": "Num",
+     "start": 122,
+     "end": 133,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 14,
+     "name": "SL_PROC_0",
+     "label": "Dodat. sl. na fa. jako celek v daň. sk. 0 v %",
+     "type": "Num",
+     "start": 134,
+     "end": 140,
+     "dec": 3,
+     "note": "Délka 5 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 15,
+     "name": "SL_ABS_0",
+     "label": "Dodat. sl. na fa. jako celek v daň. sk. 0 abs. ( částka )",
+     "type": "Num",
+     "start": 141,
+     "end": 152,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 16,
+     "name": "SL_PROC_1",
+     "label": "Dodat. sl. na fa. jako celek v daň. sk. 1 v %",
+     "type": "Num",
+     "start": 153,
+     "end": 159,
+     "dec": 3,
+     "note": "Délka 5 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 17,
+     "name": "SL_ABS_1",
+     "label": "Dodat. sl. na fa. jako celek v daň. sk. 1 abs.",
+     "type": "Num",
+     "start": 160,
+     "end": 171,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 18,
+     "name": "SL_PROC_2",
+     "label": "Dodat. sl. na fa. jako celek v daň. sk. 2 v %",
+     "type": "Num",
+     "start": 172,
+     "end": 178,
+     "dec": 3,
+     "note": "Délka 5 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 19,
+     "name": "SL_ABS_2",
+     "label": "Dodat. sl. na fa. jako celek v daň. sk. 2 abs.",
+     "type": "Num",
+     "start": 179,
+     "end": 190,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 20,
+     "name": "SL_PROC",
+     "label": "Dodatečná sleva na fakturu jako celek v %",
+     "type": "Num",
+     "start": 191,
+     "end": 197,
+     "dec": 3,
+     "note": "Délka 7 včetně 3 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 21,
+     "name": "SL_ABS",
+     "label": "Dodatečná sleva na fa. (absolutně)",
+     "type": "Num",
+     "start": 198,
+     "end": 209,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 22,
+     "name": "PR_PROC_0",
+     "label": "Dodat. přir. na fa. jako celek v daň. sk. 0 v %",
+     "type": "Num",
+     "start": 210,
+     "end": 216,
+     "dec": 3,
+     "note": "Délka 5 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 23,
+     "name": "PR_ABS_0",
+     "label": "Dodat. přir. na fa. jako celek v daň. sk. 0 abs.",
+     "type": "Num",
+     "start": 217,
+     "end": 228,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 24,
+     "name": "PR_PROC_1",
+     "label": "Dodat. přir. na fa. jako celek v daň. sk. 1 v %",
+     "type": "Num",
+     "start": 229,
+     "end": 235,
+     "dec": 3,
+     "note": "Délka 5 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 25,
+     "name": "PR_ABS_1",
+     "label": "Dodat. přir. na fa. jako celek v daň. sk. 1 abs.",
+     "type": "Num",
+     "start": 236,
+     "end": 247,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 26,
+     "name": "PR_PROC_2",
+     "label": "Dodat. přir. na fa. jako celek v daň. sk. 2 v %",
+     "type": "Num",
+     "start": 248,
+     "end": 254,
+     "dec": 3,
+     "note": "Délka 5 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 27,
+     "name": "PR_ABS_2",
+     "label": "Dodat. přir. na fa. jako celek v daň. sk. 2 abs.",
+     "type": "Num",
+     "start": 255,
+     "end": 266,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 28,
+     "name": "PR_PROC",
+     "label": "Dodatečná přirážka na fakturu jako celek v %",
+     "type": "Num",
+     "start": 267,
+     "end": 273,
+     "dec": 3,
+     "note": "Délka 7 včetně 3 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 29,
+     "name": "PR_ABS",
+     "label": "Dodatečná přirážka na fa. (absolutně) - částka",
+     "type": "Num",
+     "start": 274,
+     "end": 285,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 30,
+     "name": "FAKT_CELK",
+     "label": "Fakturováno celkem",
+     "type": "Num",
+     "start": 286,
+     "end": 297,
+     "dec": 2,
+     "req": true,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 31,
+     "name": "ZAL_PROC",
+     "label": "Procento zálohové platby",
+     "type": "Num",
+     "start": 298,
+     "end": 304,
+     "dec": 3,
+     "note": "Délka 7 včetně 3 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 32,
+     "name": "ZAL_CASTKA",
+     "label": "Částka zálohové platby",
+     "type": "Num",
+     "start": 305,
+     "end": 316,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 33,
+     "name": "ZAPL_ZAL_CELK",
+     "label": "Zaplacené zálohy celkem",
+     "type": "Num",
+     "start": 317,
+     "end": 328,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 34,
+     "name": "K_UHRADE",
+     "label": "Celkem k úhradě (zbývá uhradit)",
+     "type": "Num",
+     "start": 329,
+     "end": 340,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 35,
+     "name": "ROZD_ZAOKR",
+     "label": "Rozdíl zaokrouhlení",
+     "type": "Num",
+     "start": 341,
+     "end": 352,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 36,
+     "name": "POC_RADK",
+     "label": "Počet řádků (LIN) v dokumentu",
+     "type": "Num",
+     "start": 353,
+     "end": 358
+    },
+    {
+     "n": 37,
+     "name": "ZAKL_DPH_12",
+     "label": "Základ daňové skupiny 1.2 (druhá snížená)",
+     "type": "Num",
+     "start": 359,
+     "end": 370,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 38,
+     "name": "SAZB_DPH_12",
+     "label": "Sazba DPH skupiny 1.2 (druhá snížená)",
+     "type": "Num",
+     "start": 371,
+     "end": 375,
+     "dec": 2,
+     "note": "Délka 5 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 39,
+     "name": "DAN_DPH_12",
+     "label": "DPH daň. skupiny 1.2 (druhá snížená)",
+     "type": "Num",
+     "start": 376,
+     "end": 387,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 40,
+     "name": "SL_PROC_12",
+     "label": "Dodat. sl. na fa. jako celek v daň. sk. 1.2 v %",
+     "type": "Num",
+     "start": 388,
+     "end": 394,
+     "dec": 3,
+     "note": "Délka 7 včetně 3 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 41,
+     "name": "SL_ABS_12",
+     "label": "Dodat. sl. na fa. jako celek v daň. sk. 1.2 abs.",
+     "type": "Num",
+     "start": 395,
+     "end": 406,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 42,
+     "name": "PR_PROC_12",
+     "label": "Dodat. přir. na fa. jako celek v daň. sk. 1.2 v %",
+     "type": "Num",
+     "start": 407,
+     "end": 413,
+     "dec": 3,
+     "note": "Délka 7 včetně 3 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 43,
+     "name": "PR_ABS_12",
+     "label": "Dodat. přir. na fa. jako celek v daň. sk. 1.2 abs.",
+     "type": "Num",
+     "start": 414,
+     "end": 425,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 44,
+     "name": "ZAKL_PDP_1",
+     "label": "Základ daň.skupiny 1 (snížená) - přenes.daň.povinnost",
+     "type": "Num",
+     "start": 426,
+     "end": 437,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 45,
+     "name": "ZAKL_PDP_12",
+     "label": "Základ daň.skupiny 1.2 (druhá snížená) - přenes.daň.pov.",
+     "type": "Num",
+     "start": 438,
+     "end": 449,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    },
+    {
+     "n": 46,
+     "name": "ZAKL_PDP_2",
+     "label": "Základ daň.skupiny 2 (základní) - přenes.daň.povinnost",
+     "type": "Num",
+     "start": 450,
+     "end": 461,
+     "dec": 2,
+     "note": "Délka 12 včetně 2 des. míst a oddělovače (tečka)"
+    }
+   ]
+  },
+  "ERT": {
+   "label": "Rekapitulace v měně přepočtu (cizí měna)",
+   "fields": [
+    {
+     "n": 1,
+     "name": "TAG",
+     "label": "Uvození „ERT\"",
+     "type": "Char",
+     "start": 1,
+     "end": 3,
+     "req": true
+    },
+    {
+     "n": 2,
+     "name": "ZAKL_0_LM",
+     "label": "Základ daňové sk.0 (osvobozeno) v přep. (místní) měně",
+     "type": "Num",
+     "start": 4,
+     "end": 15,
+     "req": true
+    },
+    {
+     "n": 3,
+     "name": "ZAKL_1_LM",
+     "label": "Základ daňové sk.1 (snížená sazba) v přep. (místní) měně",
+     "type": "Num",
+     "start": 16,
+     "end": 27,
+     "req": true
+    },
+    {
+     "n": 4,
+     "name": "ZAKL_2_LM",
+     "label": "Základ daňové sk.2 (základní sazba) v přep. (místní) měně",
+     "type": "Num",
+     "start": 28,
+     "end": 39,
+     "req": true
+    },
+    {
+     "n": 5,
+     "name": "DAN_1_LM",
+     "label": "DPH daň. skupiny 1 (snížená sazba) v přep. (místní) měně",
+     "type": "Num",
+     "start": 40,
+     "end": 51,
+     "req": true
+    },
+    {
+     "n": 6,
+     "name": "DAN_2_LM",
+     "label": "DPH daň. skupiny 2 (základní sazba) v přep. (místní) měně",
+     "type": "Num",
+     "start": 52,
+     "end": 63,
+     "req": true
+    },
+    {
+     "n": 7,
+     "name": "ZAKL_12_LM",
+     "label": "Základ daň.sk.1.2 (druhá sníž.sazba) v přep. (místní) měně",
+     "type": "Num",
+     "start": 64,
+     "end": 75,
+     "req": true
+    },
+    {
+     "n": 8,
+     "name": "DAN_12_LM",
+     "label": "DPH daň.sk. 1.2 (druhá sníž. sazba) v přep. (místní) měně",
+     "type": "Num",
+     "start": 76,
+     "end": 87,
+     "req": true
+    },
+    {
+     "n": 9,
+     "name": "ZAKL_PDP_1_LM",
+     "label": "Základ sk.1 (snížená) v přep.(místní) měně - přenes.daň.pov.",
+     "type": "Num",
+     "start": 88,
+     "end": 99,
+     "req": true
+    },
+    {
+     "n": 10,
+     "name": "ZAKL_PDP_12_LM",
+     "label": "Základ sk.1.2 (druhá snížená) v přep.(místní)měně-přenes.daň.pov.",
+     "type": "Num",
+     "start": 100,
+     "end": 111,
+     "req": true
+    },
+    {
+     "n": 11,
+     "name": "ZAKL_PDP_2_LM",
+     "label": "Základ sk.2 (základní) v přep.(místní) měně- přenes.daň.pov.",
+     "type": "Num",
+     "start": 112,
+     "end": 123,
+     "req": true
+    }
+   ]
+  }
+ }
+}

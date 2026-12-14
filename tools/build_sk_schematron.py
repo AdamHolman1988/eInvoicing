@@ -24,7 +24,7 @@ Rules generated
 3. Other "podmienene vyžadované" (CONDITIONAL): the condition is not mechanically decidable (e.g. "if the
    company has an IČO assigned"), so the assert is flag="warning" and its text quotes the SK condition.
 4. Rules from the sheets "UBL Pravidlá" / "Obchodné pravidlá (legisl)" that are not enforced by the
-   CEN 1.3.17 / Peppol 3.0.21 artefacts (EXTRA_RULES). Both sheets are Slovak translations of EN 16931
+   CEN 1.3.17 / Peppol 3.0.22 artefacts (EXTRA_RULES). Both sheets are Slovak translations of EN 16931
    rules; there are no SK-specific rule ids. Only BR-66, BR-67 and BR-CO-25 (removed from the current
    CEN artefacts) are missing from what we already run; they are re-instated here as SK-CIUS-BR-*.
 """
@@ -93,7 +93,7 @@ CONDITIONAL = {
                "ak sa uvádza zľava z ceny za položku (BT-147), uvádza sa aj cena za položku brutto (BT-148)"),
 }
 
-# rules from "UBL Pravidlá" / "Obchodné pravidlá (legisl)" not enforced by CEN 1.3.17 / Peppol 3.0.21
+# rules from "UBL Pravidlá" / "Obchodné pravidlá (legisl)" not enforced by CEN 1.3.17 / Peppol 3.0.22
 EXTRA_RULES = [
     ("BR-66", "fatal", "", "count(cac:PaymentMeans/cac:CardAccount) <= 1",
      "Faktúra musí obsahovať maximálne jeden účet platobnej karty (BG-18)."),

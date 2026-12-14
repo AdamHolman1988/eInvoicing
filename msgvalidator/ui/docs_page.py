@@ -37,7 +37,7 @@ DOCS = {
 </ul>
 
 <h2>4. Podporované formáty</h2>
-<p>EDIFACT INVOIC D.96A / D.01B (GS1 CZ) · ORION XML, ORION TXT a CCV XML (eBUS, převede se na ORION XML) · EDITEL INHOUSE · SAP IDoc (XML i textový výpis) ·
+<p>EDIFACT INVOIC D.96A / D.01B (GS1 CZ) · ORION XML, ORION TXT a CCV XML (eBUS, převede se na ORION XML) · EDITEL INHOUSE · EDISONE INHOUSE · SAP IDoc (XML i textový výpis) ·
 UBL 2.1 · CII · Peppol obálka (SBDH) · PDF se ZUGFeRD / Factur-X · jiné XML přes mapování klienta.</p>
 <p>U každého dokladu se kontroluje i typ (BT-3): opravná faktura a dobropis bez odkazu na původní fakturu, self-billing, záloha a konečná faktura, dílčí faktury a typy, které Peppol povoluje jen mezi německými (slovenskými) firmami.</p>
 <h2>Neznámý formát – ODHAD</h2>
@@ -111,7 +111,7 @@ Mapování se ukládají do <code>%APPDATA%\\MsgValidator\\mapovani</code>.</p>
 </ul>
 
 <h2>4. Supported formats</h2>
-<p>EDIFACT INVOIC D.96A / D.01B (GS1 CZ) · ORION XML, ORION TXT and CCV XML (eBUS, converted to ORION XML) · EDITEL INHOUSE · SAP IDoc (XML and text dump) ·
+<p>EDIFACT INVOIC D.96A / D.01B (GS1 CZ) · ORION XML, ORION TXT and CCV XML (eBUS, converted to ORION XML) · EDITEL INHOUSE · EDISONE INHOUSE · SAP IDoc (XML and text dump) ·
 UBL 2.1 · CII · Peppol envelope (SBDH) · PDF with ZUGFeRD / Factur-X · any other XML via a client mapping.</p>
 <p>The document type (BT-3) is checked as well: corrected invoices and credit notes without a reference to the original invoice, self-billing, prepayment and final invoices, partial invoices and types Peppol allows only between German (Slovak) companies.</p>
 <h2>Unknown format – GUESS</h2>

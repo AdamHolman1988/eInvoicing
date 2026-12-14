@@ -317,7 +317,7 @@ def _validate(data: bytes, filename: str = "", profile_ids: list[str] | None = N
     if (det.family == "SAP-IDOC" and det.supported) or det.details.get("mappable"):
         _idoc(data, det, rep, targets, virtual_rules, client, guess)
         return rep
-    if det.family in ("EDITEL-INHOUSE", "ORION-FLAT") and det.supported:
+    if det.family in ("EDITEL-INHOUSE", "EDISONE-INHOUSE", "ORION-FLAT") and det.supported:
         _flat(data, det, rep, targets, virtual_rules)
         return rep
     if det.family != "EDIFACT":
@@ -374,6 +374,7 @@ def _orion(data: bytes, det: Detection, rep: Report, targets: list[str], virtual
 
 
 FLAT_MAPPINGS = {"editel_inhouse_invoic_d01b": "flat_editel_inhouse_invoic_d01b",
+                 "edisone_inhouse_invoic_d96a": "flat_edisone_inhouse_invoic_d96a",
                  "orion_ccv_invoic": "flat_orion_ccv_invoic"}
 
 

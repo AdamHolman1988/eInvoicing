@@ -33,8 +33,8 @@ VERSIONS = {
     "cen": {"version": "1.3.17",
             "ubl": "https://github.com/ConnectingEurope/eInvoicing-EN16931/releases/download/validation-1.3.17/en16931-ubl-1.3.17.zip",
             "cii": "https://github.com/ConnectingEurope/eInvoicing-EN16931/releases/download/validation-1.3.17/en16931-cii-1.3.17.zip"},
-    "peppol": {"version": "3.0.21",
-               "url": "https://github.com/OpenPEPPOL/peppol-bis-invoice-3/archive/refs/tags/3.0.21.zip"},
+    "peppol": {"version": "3.0.22",
+               "url": "https://github.com/OpenPEPPOL/peppol-bis-invoice-3/archive/refs/tags/3.0.22.zip"},
     # Peppol BIS Self-Billing 3.0 has no GitHub release; the Schematron is published only on docs.peppol.eu
     "peppol-sb": {"version": "3.0.2",
                   "url": "https://docs.peppol.eu/poacc/self-billing/3.0/files/PEPPOL-EN16931-UBL-SB.sch"},

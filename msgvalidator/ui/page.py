@@ -44,7 +44,7 @@ __HEADER__
     <div id="drop" tabindex="0">
       <div class="big">Přetáhněte sem soubor</div>
       <div class="small">nebo klikněte a vyberte<br>
-        <span class="fmt">EDIFACT INVOIC</span><span class="fmt">ORION XML / TXT</span><span class="fmt">EDITEL INHOUSE</span>
+        <span class="fmt">EDIFACT INVOIC</span><span class="fmt">ORION XML / TXT</span><span class="fmt">EDITEL INHOUSE</span><span class="fmt">EDISONE INHOUSE</span>
         <span class="fmt">SAP IDoc</span><span class="fmt">UBL / CII</span><span class="fmt">Peppol obálka (SBDH)</span><span class="fmt">PDF – ZUGFeRD / Factur-X</span><span class="fmt">jiné XML</span></div>
       <input type="file" id="file" hidden>
     </div>

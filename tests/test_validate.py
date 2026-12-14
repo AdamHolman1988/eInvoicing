@@ -56,7 +56,7 @@ def test_reports_render(d01b_example):
 def test_detect_formats(d01b_example):
     d = detect(d01b_example)
     assert d.family == "EDIFACT" and d.version == "D01B" and d.supported
-    assert detect(b"SYS8594027401008 ED  96AINVOICP\r\nHDR").family == "EDITEL-INHOUSE"
+    assert detect(b"SYS8594027401008 ED  96AINVOICP\r\nHDR").family == "EDISONE-INHOUSE"
     assert detect(b"<?xml version='1.0'?><orion_message><header><message_type>INVOIC</message_type>"
                   b"<version>3.1.3</version></header></orion_message>").family == "XML-ORION"
     ubl = (b"<Invoice xmlns='urn:oasis:names:specification:ubl:schema:xsd:Invoice-2' "

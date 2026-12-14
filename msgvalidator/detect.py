@@ -9,7 +9,7 @@ from lxml import etree
 
 @dataclass
 class Detection:
-    family: str  # EDIFACT | EDITEL-INHOUSE | ORION-FLAT | XML-UBL | XML-CII | XML-ORION | XML-ORION-CCV | SBDH | SAP-IDOC | XML | UNKNOWN
+    family: str  # EDIFACT | EDITEL-INHOUSE | EDISONE-INHOUSE | ORION-FLAT | XML-UBL | XML-CII | XML-ORION | XML-ORION-CCV | SBDH | SAP-IDOC | XML | UNKNOWN
     label: str
     message: str | None = None  # INVOIC / Invoice / ...
     version: str | None = None
@@ -25,9 +25,10 @@ UBL_NS = {
 }
 CII_NS = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"
 EDIFACT_SUPPORTED = {("INVOIC", "D96A"), ("INVOIC", "D01B")}
-FLAT_LAYOUTS = {("INVOIC", "D01B"): "editel_inhouse_invoic_d01b"}
+FLAT_LAYOUTS = {("INVOIC", "D01B"): "editel_inhouse_invoic_d01b", ("INVOIC", "D96A"): "edisone_inhouse_invoic_d96a"}
 HDR_LAYOUTS = {"orion_ccv_invoic": ("ORION-FLAT", "ORION TXT INVOIC (CCV)"),
-               "editel_inhouse_invoic_d01b": ("EDITEL-INHOUSE", "EDITEL INHOUSE INVOIC D01B")}
+               "editel_inhouse_invoic_d01b": ("EDITEL-INHOUSE", "EDITEL INHOUSE INVOIC D01B"),
+               "edisone_inhouse_invoic_d96a": ("EDISONE-INHOUSE", "EDISONE INHOUSE INVOIC D96A")}
 
 
 def detect(data: bytes) -> Detection:
@@ -52,12 +53,16 @@ def detect(data: bytes) -> Detection:
         m = re.search(r"(\d{2}[A-Z])([A-Z]{6})", line)
         ver, msg = (m.group(1), m.group(2)) if m else (None, None)
         layout = FLAT_LAYOUTS.get((msg, f"D{ver}"))
-        return Detection("EDITEL-INHOUSE", f"EDITEL INHOUSE {msg or ''} {('D' + ver) if ver else ''}".strip(),
+        # SYS + D96A INVOIC = EDISONE INHOUSE (older GRiT/EDISON format), D01B = EDITEL INHOUSE
+        family, name = HDR_LAYOUTS[layout] if layout else ("EDITEL-INHOUSE", "EDITEL INHOUSE")
+        name = name.rsplit(" INVOIC", 1)[0]
+        return Detection(family, f"{name} {msg or ''} {('D' + ver) if ver else ''}".strip(),
                          message=msg, version=f"D{ver}" if ver else None, details={"layout": layout},
                          supported=layout is not None,
-                         note=None if layout else f"EDITEL INHOUSE {msg} D{ver} zatím nemá layout (podporováno: INVOIC D01B).")
+                         note=None if layout else f"INHOUSE {msg} D{ver} zatím nemá layout (podporováno: "
+                                                  f"EDITEL INVOIC D01B, EDISONE INVOIC D96A).")
     if head.startswith(b"HDR"):
-        # record-oriented fixed width without SYS: EDITEL INHOUSE D01B or ORION TXT (CCV) – pick the layout that fits
+        # record-oriented fixed width without SYS: EDITEL INHOUSE D01B, EDISONE D96A or ORION TXT (CCV) – pick the layout that fits
         from .flat import best_layout, load_layout
         lid, score = best_layout(data, list(HDR_LAYOUTS))
         family, label = HDR_LAYOUTS[lid]

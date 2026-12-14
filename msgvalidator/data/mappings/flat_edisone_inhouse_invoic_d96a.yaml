@@ -1,0 +1,267 @@
+# EDISONE INHOUSE INVOIC D96A (pevná délka, list „PDP + recyklační příspěvky“ 1.4.2015) -> sémantický model EN 16931
+#
+# Pole se adresují JMÉNEM z layoutu data/flat/edisone_inhouse_invoic_d96a.json (jména přidělena při importu,
+# specifikace žádná nemá – viz tools/import_edisone.py). Syntaxe jako u EDITEL INHOUSE (flat_editel_inhouse_invoic_d01b.yaml).
+# Formát byl navržen pro tuzemské CZ faktury: nemá kategorii DPH, kód důvodu osvobození, Peppol endpoint,
+# kontakt, referenci kupujícího (BT-10) ani zápis v OR – co jde, se odvozuje, zbytek ukáže gap analýza.
+# Virtuální záznamy (layout 'unpivot'):
+#   VAT – rekapitulace DPH ze SUM: skupiny 0 / 1 / 1.2 / 2 a základy v režimu PDP (AE)
+#   SLV / PRI – sleva / přirážka na doklad ze SUM (po daňových skupinách + „celkem“ bez skupiny)
+#   LFE – recyklační / autorský příspěvek z polí LIN
+
+id: flat-edisone-inhouse-invoic-d96a
+layout: edisone_inhouse_invoic_d96a
+format: EDISONE INHOUSE
+message: INVOIC
+versions: [D96A]
+
+groups:
+  BG-20: {scope: summary, each: "SLV", skip_if_missing: [BT-92]}
+  BG-21: {scope: summary, each: "PRI", skip_if_missing: [BT-99]}
+  BG-23: {scope: summary, each: "VAT", skip_if_missing: [BT-116, BT-117]}
+  BG-25: {scope: line, each: "LIN"}
+  BG-28: {scope: line, parent: BG-25, each: "LFE"}
+
+terms:
+  # ---------------------------------------------------------------- záhlaví (HDR)
+  BT-1:
+    - {path: "HDR", value: CIS_DOKL}
+  BT-2:
+    - {path: "HDR", value: DAT_VYST, date: "102"}
+  BT-3:
+    - {path: "HDR", value: DRUH_DOKL}
+  BT-5:
+    - {path: "HDR", value: KOD_MENY}
+  BT-6:
+    - {path: "HDR", value: KOD_MENY_PREPOCTU}
+  BT-7:
+    - {path: "HDR", value: DAT_UZP, date: "102"}
+  BT-9:
+    - {path: "HDR", value: DAT_SPLAT, date: "102"}
+  BT-12:
+    - {path: "HDR", value: CIS_SML}
+  BT-13:
+    - {path: "HDR", value: CIS_OBJ_ZAK}
+  BT-14:
+    - {path: "HDR", value: CIS_OBJ_DODAV}
+  BT-16:
+    - {path: "HDR", value: CIS_DOD_LIST}
+  BT-22:
+    - {path: "REG", value: REG_TEXT}
+    - {path: "TXT", join: [TXT_1, TXT_2, TXT_3, TXT_4, TXT_5, TXT_6, TXT_7, TXT_8, TXT_9, TXT_10]}
+  BT-23:
+    - {const: "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0", note: "Doplní konverze (Profile ID)."}
+  BT-24:
+    - {const: "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0", note: "Doplní konverze (Customization ID)."}
+  BT-25:
+    - {path: "HDR[VYZN_REF_CIS_FKT=IV]", value: REF_CIS_FKT}
+    - {path: "HDR", value: REF_CIS_FKT, note: "Referenční doklad s významem jiným než IV (např. AAB = záloha)."}
+  BT-26:
+    - {path: "HDR", value: DAT_REF_CIS_FKT, date: "102"}
+
+  # ---------------------------------------------------------------- BG-4 prodávající (HDR + HDD)
+  BT-27:
+    - {path: "HDD", join: [DOD_JM_1, DOD_JM_2, DOD_JM_3, DOD_JM_4, DOD_JM_5]}
+  BT-29:
+    - {derive: gln_id_at, args: {path: "HDR", value: EAN_DOD}}
+  BT-30:
+    - {path: "HDR", value: ICO_DOD, note: "IČO."}
+  BT-31:
+    - {derive: vat_id_if_prefixed_at, args: {path: "HDR", value: DIC_DOD}, note: "Pole DIČ dodavatele (HDR32) s prefixem země = IČ DPH."}
+  BT-32:
+    - {derive: sk_tax_id_from_vat_at, args: {path: "HDR", value: DIC_DOD}, note: "SK DIČ ve formátu není; odvozeno z IČ DPH bez prefixu SK."}
+  BT-34:
+    - {derive: sk_endpoint_from_vat_at, args: {path: "HDR", value: DIC_DOD}, note: "Peppol endpoint ve formátu není; odvozen z DIČ (0245)."}
+    - derive: gln_endpoint_at
+      args: {path: "HDR", value: EAN_DOD}
+      note: "Peppol endpoint ve formátu není; odvozen z GLN (0088). V SK se jako endpoint používá DIČ (0245) – ověřte registraci v Peppol SMP."
+  BT-35:
+    - {path: "HDD", value: DOD_UL_1}
+  BT-36:
+    - {path: "HDD", value: DOD_UL_2}
+  BT-37:
+    - {path: "HDD", value: DOD_MESTO}
+  BT-38:
+    - {path: "HDD", value: DOD_PSC}
+  BT-40:
+    - {path: "HDD", value: DOD_ZEME}
+    - {derive: country_from_vat_at, args: {path: "HDR", value: DIC_DOD}, note: "Kód země chybí (HDD36); odvozeno z prefixu DIČ."}
+
+  # ---------------------------------------------------------------- BG-7 kupující (HDR + HDD)
+  BT-44:
+    - {path: "HDD", join: [KUP_JM_1, KUP_JM_2, KUP_JM_3, KUP_JM_4, KUP_JM_5]}
+  BT-46:
+    - {derive: gln_id_at, args: {path: "HDR", value: EAN_KUP}}
+  BT-47:
+    - {path: "HDR", value: ICO_KUP}
+  BT-48:
+    - {derive: vat_id_if_prefixed_at, args: {path: "HDR", value: DIC_KUP}, note: "Pole DIČ kupujícího (HDR26) s prefixem země = IČ DPH."}
+  BT-49:
+    - {derive: sk_endpoint_from_vat_at, args: {path: "HDR", value: DIC_KUP}, note: "Peppol endpoint ve formátu není; odvozen z DIČ (0245)."}
+    - derive: gln_endpoint_at
+      args: {path: "HDR", value: EAN_KUP}
+      note: "Peppol endpoint ve formátu není; odvozen z GLN (0088). Ověřte registraci kupujícího v Peppol SMP."
+  BT-50:
+    - {path: "HDD", value: KUP_UL_1}
+  BT-51:
+    - {path: "HDD", value: KUP_UL_2}
+  BT-52:
+    - {path: "HDD", value: KUP_MESTO}
+  BT-53:
+    - {path: "HDD", value: KUP_PSC}
+  BT-55:
+    - {path: "HDD", value: KUP_ZEME}
+    - {derive: country_from_vat_at, args: {path: "HDR", value: DIC_KUP}, note: "Kód země chybí (HDD35); odvozeno z prefixu DIČ."}
+
+  # ---------------------------------------------------------------- BG-13 dodání
+  BT-70:
+    - {path: "HDD", join: [MD_JM_1, MD_JM_2, MD_JM_3, MD_JM_4, MD_JM_5]}
+  BT-71:
+    - {derive: gln_id_at, args: {path: "HDR", value: EAN_MD}}
+  BT-72:
+    - {path: "HDR", value: DAT_DOD, date: "102"}
+  BT-75:
+    - {path: "HDD", value: MD_UL_1}
+  BT-76:
+    - {path: "HDD", value: MD_UL_2}
+  BT-77:
+    - {path: "HDD", value: MD_MESTO}
+  BT-78:
+    - {path: "HDD", value: MD_PSC}
+  BT-80:
+    - {path: "HDD", value: MD_ZEME}
+
+  # ---------------------------------------------------------------- BG-14 období fakturace
+  BT-73:
+    - {path: "HDR", value: FKT_OD_DAT, date: "102"}
+  BT-74:
+    - {path: "HDR", value: FKT_DO_DAT, date: "102"}
+
+  # ---------------------------------------------------------------- BG-16 platební instrukce
+  BT-81:
+    - {path: "HDR", value: ZPUS_UHR}
+    - {derive: payment_means_from_account_at, args: {path: "HDR", value: IBAN, code: "58"}}
+    - {derive: payment_means_from_account_at, args: {path: "HDR", value: CIS_BNK_UCT_DOD, code: "30"}}
+  BT-83:
+    - {path: "HDR", value: VAR_SYMB_PLAT, note: "Variabilní symbol."}
+  BT-84:
+    - {path: "HDR", value: IBAN}
+    - {path: "HDR", value: CIS_BNK_UCT_DOD, note: "Použito národní číslo účtu (ne IBAN) – pro kód úhrady 58 (SEPA) je vyžadován IBAN."}
+  BT-85:
+    - {path: "HDR", value: NAZEV_BANKY, note: "Název banky (ne název účtu)."}
+  BT-86:
+    - {path: "HDR", value: SWIFT}
+
+  # ---------------------------------------------------------------- BG-20 / BG-21 sleva / přirážka na doklad (SUM)
+  BT-92:
+    - {path: "@", value: ABS}
+  BT-94:
+    - {path: "@", value: PROC}
+  BT-95:
+    - {derive: vat_category_from_rate_at, args: {path: "@", value: SAZBA}, note: "Kategorie DPH chybí; odvozeno ze sazby daňové skupiny."}
+  BT-96:
+    - {path: "@", value: SAZBA}
+  BT-97:
+    - {const: "Sleva", note: "Důvod slevy ve formátu není; doplní konverze."}
+  BT-99:
+    - {path: "@", value: ABS}
+  BT-101:
+    - {path: "@", value: PROC}
+  BT-102:
+    - {derive: vat_category_from_rate_at, args: {path: "@", value: SAZBA}, note: "Kategorie DPH chybí; odvozeno ze sazby daňové skupiny."}
+  BT-103:
+    - {path: "@", value: SAZBA}
+  BT-104:
+    - {const: "Přirážka", note: "Důvod přirážky ve formátu není; doplní konverze."}
+
+  # ---------------------------------------------------------------- BG-22 součty (SUM)
+  BT-106:
+    - {path: "SUM", value: CEN_RADK_POL_CELK, scope: summary}
+  BT-109:
+    - {path: "SUM", value: CENA_BEZ_DPH_CELK, scope: summary}
+  BT-110:
+    - {path: "SUM", value: DAN_DPH_CELK, scope: summary}
+  BT-111:
+    - derive: sum_amounts_at
+      scope: summary
+      args: {a: {path: "ERT", value: DAN_1_LM}, b: {path: "ERT", value: DAN_12_LM}, c: {path: "ERT", value: DAN_2_LM}}
+      note: "DPH v měně přepočtu = součet DPH skupin 1 / 1.2 / 2 ze záznamu ERT."
+  BT-112:
+    - {path: "SUM", value: FAKT_CELK, scope: summary}
+  BT-113:
+    - {path: "SUM", value: ZAPL_ZAL_CELK, scope: summary}
+  BT-114:
+    - {path: "SUM", value: ROZD_ZAOKR, scope: summary}
+  BT-115:
+    - {path: "SUM", value: K_UHRADE, scope: summary}
+    - {path: "SUM", value: FAKT_CELK, scope: summary, note: "„Celkem k úhradě“ (SUM34) je ve formátu nepovinné; použito „Fakturováno celkem“ – platí jen bez zaplacených záloh."}
+
+  # ---------------------------------------------------------------- BG-23 rozpis DPH (virtuální VAT ze SUM)
+  BT-116:
+    - {path: "@", value: ZAKLAD}
+  BT-117:
+    - {path: "@", value: DAN}
+    - {derive: zero_tax_amount, note: "Částka DPH chybí; pro kategorii AE/E/Z/O (nebo sazbu 0 %) konverze doplní 0."}
+  BT-118:
+    - {path: "@", value: KAT, note: "Základ v režimu přenesení daňové povinnosti (SUM44–46)."}
+    - derive: vat_category_from_rate_at
+      args: {path: "@", value: SAZBA, flag_path: "HDR", flag: PRENES_DPH}
+      note: "Kategorie DPH ve formátu není; odvozeno ze sazby (S pro sazbu > 0, u skupiny 0 nejednoznačné Z/E/O)."
+  BT-119:
+    - {path: "@", value: SAZBA}
+
+  # ---------------------------------------------------------------- BG-25 řádky (LIN)
+  BT-126:
+    - {path: "@", value: L_CIS_R}
+  BT-129:
+    - {path: "@", value: L_MNOZ}
+  BT-130:
+    - path: "@"
+      value: L_MJ
+      map: {PCE: H87, PCS: H87, KS: H87, KAR: CT, CAR: CT, KRT: CT, BAL: PK, PAL: PF, KG: KGM, L: LTR, M: MTR}
+      note: "Jednotka převedena na UN/ECE Rec 20."
+  BT-131:
+    - {path: "@", value: L_CELK_CEN_ZA_POL}
+  BT-132:
+    - {path: "@", value: L_CIS_R_OBJ}
+  BT-146:
+    - {path: "@", value: L_CEN_JEDN_PO_SL}
+    - {derive: unit_price_from_line, note: "Cena po slevě (LIN10) je ve formátu nepovinná; dopočtena z celkové ceny / množství."}
+  BT-147:
+    - {path: "@", value: L_SLV_JEDN_ABS}
+    - {derive: price_discount, note: "Sleva z ceny = cena před slevou − cena po slevě."}
+  BT-148:
+    - {path: "@", value: L_CEN_JEDN_PRED_SL}
+  BT-151:
+    - derive: vat_category_from_rate_at
+      args: {path: "@", value: L_SAZB_DPH, flag_path: "@", flag: L_PRENES_DPH}
+      note: "Kategorie DPH ve formátu není; odvozeno ze sazby / příznaku AE (LIN46)."
+  BT-152:
+    - {path: "@", value: L_SAZB_DPH}
+  BT-153:
+    - {path: "@", value: L_DOD_SPEC}
+  BT-155:
+    - {path: "@", value: L_CIS_ZBO_DOD}
+  BT-156:
+    - {path: "@", value: L_CIS_ZBO_KUP}
+  BT-157:
+    - {path: "@", value: L_EAN, scheme: "0160"}
+  BT-158:
+    - {path: "@", value: L_CELNI_SAZ, note: "Celní sazebník (HS/CN)."}
+  BT-159:
+    - {path: "@", value: L_ZEM_PUV}
+
+  # ---------------------------------------------------------------- BG-28 řádkové přirážky (recyklační / autorský příspěvek)
+  BT-141:
+    - {path: "@", value: CASTKA}
+  BT-144:
+    - {path: "@", value: TYP}
+  BT-145:
+    - {path: "@", value: KOD, note: "AEO = recyklační příspěvek, AEP = autorský poplatek (UNCL7161)."}
+
+# Pomocné údaje mimo EN 16931 (kontrola je použije, do UBL se nepřenáší)
+aux:
+  item_type:  # Z = zboží, O = obaly -> u služeb je chybějící GTIN jen varování
+    group: BG-25
+    rules:
+      - {path: "@", value: L_TYP_POL}

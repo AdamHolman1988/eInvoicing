@@ -64,8 +64,8 @@ terms:
   BT-27:
     - {path: "HDR", value: HDR61}
   BT-29:
-    - {path: "HDR[HDR57=EAN]", value: HDR58, scheme: "0088"}
-    - {path: "HDR", value: HDR58, note: "Vlastní kód dodavatele (typ rozlišení HDR57 není EAN)."}
+    - {derive: gln_id_at, args: {path: "HDR[HDR57=EAN]", value: HDR58}}
+    - {path: "HDR", value: HDR58, note: "Vlastní kód dodavatele bez schématu – typ rozlišení HDR57 není EAN, nebo hodnota není 13místný GLN (např. DIČ)."}
   BT-30:
     - {path: "HDR", value: HDR59, note: "IČO."}
   BT-31:
@@ -96,8 +96,8 @@ terms:
   BT-44:
     - {path: "HDR", value: HDR29}
   BT-46:
-    - {path: "HDR[HDR25=EAN]", value: HDR26, scheme: "0088"}
-    - {path: "HDR", value: HDR26, note: "Vlastní kód odběratele (typ rozlišení HDR25 není EAN)."}
+    - {derive: gln_id_at, args: {path: "HDR[HDR25=EAN]", value: HDR26}}
+    - {path: "HDR", value: HDR26, note: "Vlastní kód odběratele bez schématu – typ rozlišení HDR25 není EAN, nebo hodnota není 13místný GLN (např. DIČ)."}
   BT-47:
     - {path: "HDR", value: HDR27}
   BT-48:
