@@ -77,7 +77,7 @@ def build(xls: pathlib.Path, layout_id: str) -> dict:
         if dec is not None:
             f["dec"] = dec
         note = str(r[8]).strip()
-        if note and note != f'"{cur}"':
+        if note and note != f'"{cur}"' and not re.fullmatch(r"Použití pro [A-ZÁ-Ž]\w*", note):  # note names a customer – not in a public repo
             f["note"] = note
         if str(r[9]).strip():
             f["format"] = str(r[9]).strip()
