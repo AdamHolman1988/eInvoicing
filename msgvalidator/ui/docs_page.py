@@ -28,7 +28,7 @@ DOCS = {
 
 <h2>3. Standardy a odběratelé</h2>
 <ul>
- <li><b>Peppol BIS 3.0</b> – evropská e-faktura (jádro EN 16931).</li>
+ <li><b>Peppol BIS 3.0</b> – evropská e-faktura (jádro EN 16931). Samofakturace (BT-24 <code>…poacc:selfbilling:3.0</code>) se kontroluje podle Peppol BIS Self-Billing 3.0.</li>
  <li><b>SK CIUS</b> – slovenská pravidla nad Peppolem. Spustí se, když je na faktuře slovenská strana.</li>
  <li><b>XRechnung 3.0</b> – německá pravidla (povinný kontakt na prodávajícího, referenční označení kupujícího …).</li>
  <li><b>Slovenská transpozice – rozšířené formáty</b>: GS1 SK FMCG (příručka GS1 Slovakia / Czech Republic včetně
@@ -45,6 +45,8 @@ UBL 2.1 · CII · Peppol obálka (SBDH) · PDF se ZUGFeRD / Factur-X · jiné XM
 <p>Editor <i>Mapování klienta</i> se otevře předvyplněný odhadem – stačí opravit, pojmenovat a uložit; tím se z odhadu stane naučený formát. Z příkazové řádky: <code>MsgValidator.exe guess soubor.xml -o navrh.yaml</code>.</p>
 <h2>Vzory dokladů</h2>
 <p>Záložka <b>Vzorky / Samples</b> stáhne vzorový doklad zvoleného typu (faktura, dobropis, opravná, zálohová, self-billing, PDP, dodání do EU, slevy a přirážky, dílčí) jako UBL, CII, UBL v Peppol obálce nebo Factur-X PDF. Data jsou fiktivní, každý vzor projde oficiálními pravidly.</p>
+<h2>Schémata typů dokladů</h2>
+<p>Záložka <b>Schémata</b> ukazuje pro každou zemi (podzáložky SK, DE), které typy dokladů (BT-3) se posílají, kterým směrem (dodavatel → odběratel, nebo samofakturace opačně) a co je u nich povinné (např. odkaz BT-25 na původní fakturu). U Německa jsou odkazy na odstavce (Rn.) výkladu BMF k E-Rechnung.</p>
 
 <h2>5. Mapování klienta</h2>
 <p>Když klient posílá údaje v jiných polích, než je standard, nebo formát validátor nezná:</p>
@@ -102,7 +104,7 @@ Mapování se ukládají do <code>%APPDATA%\\MsgValidator\\mapovani</code>.</p>
 
 <h2>3. Standards and buyers</h2>
 <ul>
- <li><b>Peppol BIS 3.0</b> – European e-invoice (EN 16931 core).</li>
+ <li><b>Peppol BIS 3.0</b> – European e-invoice (EN 16931 core). Self-billing (BT-24 <code>…poacc:selfbilling:3.0</code>) is checked against Peppol BIS Self-Billing 3.0.</li>
  <li><b>SK CIUS</b> – Slovak rules on top of Peppol. Applied when a Slovak party is on the invoice.</li>
  <li><b>XRechnung 3.0</b> – German rules (mandatory seller contact, buyer reference …).</li>
  <li><b>Slovak transposition – extended formats</b>: GS1 SK FMCG (GS1 Slovakia / Czech Republic guideline including the
@@ -119,6 +121,8 @@ UBL 2.1 · CII · Peppol envelope (SBDH) · PDF with ZUGFeRD / Factur-X · any o
 <p>The <i>Client mapping</i> editor opens pre-filled with the guess – fix, name and save it; the guess then becomes a learned format. Command line: <code>MsgValidator.exe guess file.xml -o draft.yaml</code>.</p>
 <h2>Sample documents</h2>
 <p>The <b>Samples</b> tab downloads a sample document of the chosen type (invoice, credit note, corrected, prepayment, self-billing, reverse charge, intra-EU supply, allowances and charges, partial) as UBL, CII, UBL in a Peppol envelope or Factur-X PDF. The data are fictitious and every sample passes the official rules.</p>
+<h2>Document type diagrams</h2>
+<p>The <b>Diagrams</b> tab shows per country (sub-tabs SK, DE) which document types (BT-3) are sent, in which direction (supplier → customer, or the other way for self-billing) and what they require (e.g. a BT-25 reference to the original invoice). For Germany it cites the paragraphs (Rn.) of the BMF guidance on E-Rechnung.</p>
 
 <h2>5. Client mapping</h2>
 <p>When a client sends data in other fields than the standard, or the format is unknown:</p>

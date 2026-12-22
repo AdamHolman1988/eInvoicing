@@ -40,7 +40,7 @@ SCENARIOS = {
                  "SK → SK, záloha odečtená záporným řádkem (množství −1, DPH 23 %) s odkazem BT-25 na doklad 388 "
                  "(FAQ FS SR, časť II, príklad 38)."),
     "self-billing": ("Self-billing", "Self-billing", "389",
-                     "Fakturu vystavuje odběratel (Peppol BIS Self-Billing 3.0; kontroluje se jádro EN 16931)."),
+                     "Fakturu vystavuje odběratel (Peppol BIS Self-Billing 3.0, kontroluje se podle pravidel Self-Billing)."),
     "reverse-charge": ("Přenesená daňová povinnost", "Domestic reverse charge", "380",
                        "Tuzemské PDP, kategorie AE, sazba 0 %."),
     "intra-eu": ("Dodání do jiného státu EU", "Intra-community supply", "380",

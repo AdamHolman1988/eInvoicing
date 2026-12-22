@@ -17,6 +17,7 @@ from ..xmlval.kosit import BUILTIN as RULES
 from .. import i18n
 from .docs_page import DOCS, DOCS_PAGE
 from . import samples_page
+from . import schemas_page
 from ..samples import render as render_sample
 from .mapper_page import MAPPER_PAGE
 from . import theme
@@ -72,6 +73,13 @@ class Handler(BaseHTTPRequestHandler):
             page = DOCS_PAGE.replace("__DOCS__", samples_page.body(self.lang)).replace(
                 "__TITLE__", "Vzorky / Samples")
             return self._send(200, _page(page, "samples", self.lang, translate=False))
+        if path == "/schemas":
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            page = (DOCS_PAGE.replace("</style>", schemas_page.CSS + "</style>", 1)
+                    .replace('<div class="doc">', '<div class="doc wide">', 1)
+                    .replace("__DOCS__", schemas_page.body(self.lang, q.get("c", [None])[0]))
+                    .replace("__TITLE__", "Diagrams" if self.lang == "en" else "Schémata"))
+            return self._send(200, _page(page, "schemas", self.lang, translate=False))
         if path == "/api/sample":
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             try:

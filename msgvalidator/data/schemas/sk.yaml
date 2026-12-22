@@ -1,0 +1,93 @@
+# Typy dokladů v e-fakturaci – Slovensko (SK CIUS / Peppol BIS 3, FAQ FS 9/DPH/2025).
+# Vykresluje msgvalidator/ui/schemas_page.py. Klíče s příponou _en = anglický text (jinak se vezme český).
+code: sk
+label: Slovensko
+label_en: Slovakia
+title: Typy dokladů v e-fakturaci – Slovensko
+title_en: Document types in e-invoicing – Slovakia
+lead: Které kódy BT-3 (UNTDID 1001) se na Slovensku posílají, kterým směrem a co je u nich povinné. Platí pro SK CIUS nad Peppol BIS 3.
+lead_en: Which BT-3 codes (UNTDID 1001) are used in Slovakia, in which direction and what they require. Applies to SK CIUS on top of Peppol BIS 3.
+parties:
+  left: {title: DODAVATEL, title_en: SUPPLIER, sub: "Vystavitel / C1 → AP (C2)", sub_en: "Issuer / C1 → AP (C2)"}
+  right: {title: ODBĚRATEL, title_en: CUSTOMER, sub: "Příjemce / AP (C3) → C4", sub_en: "Recipient / AP (C3) → C4"}
+sections:
+  - title: Hlavní daňové a fakturační doklady (s vlivem na DPH / základ daně)
+    title_en: Main tax and invoicing documents (affect VAT / taxable amount)
+    flows:
+      - code: "380"
+        name: Běžná faktura
+        name_en: Commercial invoice
+        desc: Standardní daňový doklad za dodání zboží nebo služby.
+        desc_en: Standard tax document for a supply of goods or services.
+        ubl: Invoice
+        meta: [Standardní dodání]
+        meta_en: [Standard supply]
+      - code: "388"
+        name: Daňový doklad k přijaté platbě
+        name_en: Tax invoice for a received payment
+        desc: Daňový doklad k přijaté záloze (zdaněná záloha). Odpočet v konečné faktuře zápornou položkou s odkazem BT-25 na doklad 388.
+        desc_en: Tax document for a received advance payment (taxed advance). Deducted in the final invoice by a negative line with a BT-25 reference to the 388 document.
+        ubl: Invoice
+        meta: [Zdaněná záloha, vyúčtování přes BT-25]
+        meta_en: [Taxed advance, settled via BT-25]
+      - code: "381"
+        kind: correction
+        name: Dobropis
+        name_en: Credit note
+        desc: Snížení základu daně, storno, sleva, vratka (§ 25 ZDPH). Sumy kladně, povinný odkaz BT-25.
+        desc_en: Reduction of the taxable amount, cancellation, discount, return (§ 25 VAT Act). Positive amounts, BT-25 reference required.
+        ubl: CreditNote
+        badges: [BT-25]
+        meta: [Sumy kladně]
+        meta_en: [Positive amounts]
+      - code: "383"
+        kind: correction
+        name: Vrubopis / Ťarchopis
+        name_en: Debit note
+        desc: Navýšení ceny nebo dodatečné doúčtování. Povinný odkaz BT-25 na původní fakturu.
+        desc_en: Price increase or additional charge. BT-25 reference to the original invoice required.
+        ubl: Invoice
+        badges: [BT-25]
+        meta: [Navýšení ceny]
+        meta_en: [Price increase]
+      - code: "389"
+        dir: left
+        name: Samofakturace
+        name_en: Self-billed invoice
+        desc: Fakturu vystavuje odběratel jménem dodavatele na základě dohody (Self-Billing). V Peppolu profil Self-Billing (BT-24 …poacc:selfbilling:3.0).
+        desc_en: The customer issues the invoice on behalf of the supplier under an agreement. In Peppol the Self-Billing profile (BT-24 …poacc:selfbilling:3.0).
+        ubl: Invoice
+        meta: [Self-Billing, opačný tok dokladu]
+        meta_en: [Self-billing, reverse document flow]
+      - code: "261"
+        kind: correction
+        dir: left
+        name: Samofakturovaný dobropis
+        name_en: Self-billed credit note
+        desc: Oprava / snížení částky k samofakturaci. Sumy kladně, povinný odkaz BT-25.
+        desc_en: Correction / reduction of a self-billed invoice. Positive amounts, BT-25 reference required.
+        ubl: CreditNote
+        badges: [BT-25]
+        meta: [Self-Billing]
+  - title: Nedaňová / formální oprava (bez vlivu na DPH, základ daně, sumy a množství)
+    title_en: Non-tax / formal correction (no effect on VAT, taxable amount, totals or quantities)
+    style: formal
+    flows:
+      - code: "384"
+        kind: formal
+        dashed: true
+        name: Opravná faktura (formální)
+        name_en: Corrected invoice (formal)
+        desc: Výhradně oprava formálních / identifikačních údajů (adresa, č. objednávky) bez změny částek a DPH. Nové číslo dokladu, BT-25 na původní fakturu. Peppol povoluje 384 jen SK ↔ SK.
+        desc_en: Only formal / identification data (address, order no.) without changing amounts or VAT. New document number, BT-25 to the original invoice. Peppol allows 384 only SK ↔ SK.
+        ubl: Invoice
+        badges: [BT-25]
+        meta: [Nové č. + BT-2, SK ↔ SK]
+        meta_en: [New no. + BT-2, SK ↔ SK]
+notes:
+  - text: "**Zálohová / proforma faktura (kód 386)** není na Slovensku daňovým dokladem a nepodléhá povinnosti e-faktury."
+    text_en: "**Prepayment / pro-forma invoice (code 386)** is not a tax document in Slovakia and is not subject to the e-invoicing obligation."
+sources:
+  - FAQ Finančnej správy SR 9/DPH/2025 (zálohy, dobropisy)
+  - SK CIUS – slovenská transpozice EN 16931 v1.13
+  - Peppol BIS Billing 3.0 / Self-Billing 3.0.2

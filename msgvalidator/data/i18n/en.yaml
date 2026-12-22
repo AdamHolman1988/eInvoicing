@@ -292,7 +292,7 @@ FAQ Finančnej správy SR k eFaktúre 9/DPH/2025/IM: Slovak Financial Administra
 Factur-X vyžaduje v XMP DocumentType, DocumentFileName, Version a ConformanceLevel.: Factur-X requires DocumentType, DocumentFileName, Version and ConformanceLevel in XMP.
 Faktura 380 má zápornou celkovou částku: Invoice 380 has a negative total
 Faktura EN 16931: Invoice EN 16931
-Fakturu vystavuje odběratel (Peppol BIS Self-Billing 3.0; kontroluje se jádro EN 16931).: Issued by the buyer (Peppol BIS Self-Billing 3.0; checked against the EN 16931 core).
+Fakturu vystavuje odběratel (Peppol BIS Self-Billing 3.0, kontroluje se podle pravidel Self-Billing).: Issued by the buyer (Peppol BIS Self-Billing 3.0, checked against the Self-Billing rules).
 Fakturující strana – dodavatel: Invoicing party – seller
 Formát: Format
 Formát data: Date format
@@ -603,8 +603,8 @@ Sazba 0 % – kategorie může být Z, E, O nebo AE; nelze jednoznačně odvodit
 Sazba DPH %: VAT rate %
 Sazba chybí; GS1 CZ kód daňové skupiny 0 = 0 %.: Rate missing; GS1 CZ tax group code 0 = 0 %.
 'Sazba dopočtena z daně řádku:': 'Rate computed from the line VAT:'
-? Self-billing kontroluje validátor jen podle EN 16931 (pravidla Peppol Self-Billing nejsou v aplikaci). Factur-X PDF je testovací vzor (prázdná stránka + XML), ne plné PDF/A-3.
-: Self-billing is checked against EN 16931 only (Peppol Self-Billing rules are not included). The Factur-X PDF is a test sample (blank page + XML), not a full PDF/A-3.
+? Factur-X PDF je testovací vzor (prázdná stránka + XML), ne plné PDF/A-3.
+: The Factur-X PDF is a test sample (blank page + XML), not a full PDF/A-3.
 'Self-billing se v Peppolu posílá jako Peppol BIS Self-Billing 3.0: BT-23 =': 'In Peppol, self-billing is sent as Peppol BIS Self-Billing 3.0: BT-23 ='
 ? 'Self-billing: fakturu vystavuje odběratel jménem dodavatele – prodávající (BG-4) je pořád dodavatel, kupující (BG-7) je vystavitel.'
 : 'Self-billing: the buyer issues the invoice on behalf of the supplier – the seller (BG-4) is still the supplier, the buyer (BG-7) is the issuer.'
@@ -1196,3 +1196,4 @@ míst: places
 míst): places)
 řádků): lines)
 … a další: … and another
+Schémata: Diagrams

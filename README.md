@@ -19,6 +19,7 @@
 - u každého nálezu vysvětlení běžnou řečí („Co to znamená?“), kontrola SK IČO / DIČ / IČ DPH
 - PDF faktura: tisková sestava v obvyklé podobě pro účetní z jakéhokoli vstupního formátu (i ve vzhledu ORION)
 - ZUGFeRD / Factur-X podle vlastního profilu – oficiální XSD + Schematron FNFE-MPE, včetně EXTENDED
+- schémata typů dokladů (BT-3) po zemích – Slovensko a Německo: kterým směrem jde faktura, dobropis, opravná faktura i samofakturace a co je u nich povinné
 - vše běží lokálně, soubory nikam neodcházejí
 
 ## EN
@@ -36,6 +37,7 @@
 - every finding explained in plain language ("What does it mean?"), Slovak company / tax ID checks
 - PDF invoice: a conventional print layout for accountants from any input format (also in ORION look)
 - ZUGFeRD / Factur-X checked against its own profile – official FNFE-MPE XSD + Schematron, incl. EXTENDED
+- document type (BT-3) diagrams per country – Slovakia and Germany: which way invoices, credit notes, corrections and self-billing go and what they require
 - runs locally, files never leave your machine
 
 ## Screenshots
@@ -43,7 +45,7 @@
 <table>
 <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/02-official-rules-dark.png"><img src="docs/screenshots/02-official-rules.png" alt="Official rules"></picture><br>Official rules (KoSIT)</td><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/03-gap-analysis-dark.png"><img src="docs/screenshots/03-gap-analysis.png" alt="Gap analysis"></picture><br>Gap analysis vs. profiles</td></tr>
 <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/04-mapper-dark.png"><img src="docs/screenshots/04-mapper.png" alt="Client mapping"></picture><br>Client mapping</td><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/05-samples-dark.png"><img src="docs/screenshots/05-samples.png" alt="Samples"></picture><br>Sample documents</td></tr>
-<tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/06-zugferd-dark.png"><img src="docs/screenshots/06-zugferd.png" alt="ZUGFeRD / Factur-X"></picture><br>ZUGFeRD / Factur-X EXTENDED</td><td></td></tr>
+<tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/06-zugferd-dark.png"><img src="docs/screenshots/06-zugferd.png" alt="ZUGFeRD / Factur-X"></picture><br>ZUGFeRD / Factur-X EXTENDED</td><td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/07-schemas-dark.png"><img src="docs/screenshots/07-schemas.png" alt="Document type diagrams"></picture><br>Document type diagrams (SK, DE)</td></tr>
 </table>
 
 Screenshots follow your GitHub theme (light / dark).

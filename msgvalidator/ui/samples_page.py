@@ -15,7 +15,7 @@ EN_DESC = {
     "advance-credit": "Advance refund: positive amounts and a BT-25 reference to the 388 document; SK → SK.",
     "final-sk": "SK → SK, advance deducted by a negative line (quantity −1, 23 % VAT) with a BT-25 reference to the "
                 "388 document (SK FA FAQ, part II, no. 38).",
-    "self-billing": "Issued by the buyer (Peppol BIS Self-Billing 3.0).",
+    "self-billing": "Issued by the buyer (Peppol BIS Self-Billing 3.0, checked against the Self-Billing rules).",
     "reverse-charge": "Domestic reverse charge, category AE, 0 %.",
     "intra-eu": "CZ → DE, category K, exempt (VATEX-EU-IC), delivery date and country.",
     "allowance-charge": "5 % discount and freight on document level.",
@@ -30,15 +30,13 @@ TEXT = {
                    "správný a projde oficiálními pravidly Peppol BIS 3 / EN 16931 – hodí se jako ukázka pro klienta, "
                    "k testům převodníků nebo k porovnání s tím, co posílá klient.",
            "type": "Typ dokladu", "code": "Kód", "desc": "Co obsahuje", "dl": "Stáhnout",
-           "note": "Self-billing kontroluje validátor jen podle EN 16931 (pravidla Peppol Self-Billing nejsou v aplikaci). "
-                   "Factur-X PDF je testovací vzor (prázdná stránka + XML), ne plné PDF/A-3."},
+           "note": "Factur-X PDF je testovací vzor (prázdná stránka + XML), ne plné PDF/A-3."},
     "en": {"title": "Sample documents",
            "lead": "Synthetic sample documents (fictitious companies and amounts) for different document types. Every sample "
                    "is arithmetically correct and passes the official Peppol BIS 3 / EN 16931 rules – useful as an example "
                    "for a client, for testing converters or for comparing with what a client sends.",
            "type": "Document type", "code": "Code", "desc": "Contents", "dl": "Download",
-           "note": "Self-billing is checked against EN 16931 only (Peppol Self-Billing rules are not included). "
-                   "The Factur-X PDF is a test sample (blank page + XML), not a full PDF/A-3."},
+           "note": "The Factur-X PDF is a test sample (blank page + XML), not a full PDF/A-3."},
 }
 
 

@@ -1,0 +1,113 @@
+# Typy dokladů v e-fakturaci – Německo (XRechnung 3.0.2 / ZUGFeRD 2.x, UStG/UStDV).
+# Kódy podle BR-DE-17 (XRechnung): 326, 380, 384, 389, 381, 875, 876, 877. BR-DE-17 je „soll“ = jen varování.
+# Výklad: BMF-Schreiben vom 15.10.2024, III C 2 - S 7287-a/23/10001 :007 (Rn. = Randnummer), ověřeno z originálu.
+code: de
+label: Německo
+label_en: Germany
+title: Typy dokladů v e-fakturaci – Německo
+title_en: Document types in e-invoicing – Germany
+lead: >-
+  Které kódy BT-3 (UNTDID 1001) se v Německu posílají (XRechnung UBL/CII, ZUGFeRD / Factur-X od verze 2.0.1 kromě
+  MINIMUM a BASIC-WL), kterým směrem a co je u nich povinné. Na rozdíl od Slovenska je 384 v Německu skutečná daňová
+  oprava (Rechnungsberichtigung). Odkazy „Rn.“ jsou na BMF-Schreiben z 15. 10. 2024.
+lead_en: >-
+  Which BT-3 codes (UNTDID 1001) are used in Germany (XRechnung UBL/CII, ZUGFeRD / Factur-X from version 2.0.1 except
+  MINIMUM and BASIC-WL), in which direction and what they require. Unlike Slovakia, 384 in Germany is a real tax
+  correction (Rechnungsberichtigung). “Rn.” refers to the BMF letter of 15 Oct 2024.
+parties:
+  left: {title: "LEISTENDER (Dodavatel)", title_en: "SUPPLIER (Leistender)", sub: "Rechnungsaussteller / C1 → AP (C2)", sub_en: "Invoice issuer / C1 → AP (C2)"}
+  right: {title: "LEISTUNGSEMPFÄNGER (Odběratel)", title_en: "CUSTOMER (Leistungsempfänger)", sub: "Rechnungsempfänger / AP (C3) → C4", sub_en: "Invoice recipient / AP (C3) → C4"}
+sections:
+  - title: Rechnungen – faktury (kódy povolené BR-DE-17)
+    title_en: Rechnungen – invoices (codes allowed by BR-DE-17)
+    flows:
+      - code: "380"
+        name: Rechnung (běžná faktura)
+        name_en: Rechnung (commercial invoice)
+        desc: Standardní daňový doklad (§ 14 UStG). Všechny povinné údaje musí být ve strukturované části, příloha (PDF) jen doplňuje (Rn. 35). Pro veřejnou správu (B2G) navíc Leitweg-ID v BT-10.
+        desc_en: Standard tax invoice (§ 14 UStG). All mandatory data must be in the structured part, an attachment (PDF) only supplements it (Rn. 35). For public bodies (B2G) the Leitweg-ID in BT-10.
+        ubl: Invoice
+        meta: [XRechnung / ZUGFeRD]
+      - code: "326"
+        name: Teilrechnung / Abschlagsrechnung
+        name_en: Partial invoice
+        desc: Dílčí faktura za část plnění nebo průběžná platba podle smlouvy. Peppol povoluje 326 jen DE ↔ DE.
+        desc_en: Partial invoice for part of the supply or an interim payment under a contract. Peppol allows 326 only DE ↔ DE.
+        ubl: Invoice
+        meta: [DE ↔ DE]
+      - code: "875 · 876 · 877"
+        name: Bauleistungen (stavební faktury)
+        name_en: Construction invoices
+        desc: "875 Abschlagsrechnung (průběžná), 876 Teilschlussrechnung (dílčí konečná), 877 Schlussrechnung (konečná) za stavební plnění. Konečná faktura musí odečíst přijaté zálohy s DPH (§ 14 Abs. 5 UStG, Rn. 47)."
+        desc_en: "875 partial construction invoice, 876 partial final construction invoice, 877 final construction invoice. The final invoice must deduct advances received with their VAT (§ 14(5) UStG, Rn. 47)."
+        ubl: Invoice
+        meta: [Bau]
+        meta_en: [Construction]
+      - code: "381"
+        kind: correction
+        name: Stornorechnung / Gutschrift im kaufmännischen Sinn (dobropis)
+        name_en: Credit note (cancellation, commercial credit)
+        desc: Storno, sleva, vratka. Sumy kladně. Bonusy a rabaty podle § 17 UStG původní e-fakturu neopravují a doklad k nim nemusí být e-faktura (Rn. 51). Slovo „Gutschrift“ v Německu znamená samofakturaci – dobropis ho nemá nést.
+        desc_en: Cancellation, discount, return. Positive amounts. Bonuses and rebates under § 17 UStG do not correct the original e-invoice and their document need not be an e-invoice (Rn. 51). In Germany “Gutschrift” means self-billing – a credit note should not use the word.
+        ubl: CreditNote
+        badges: [{text: BT-25 doporučený, text_en: BT-25 recommended, kind: info}]
+        meta: [Sumy kladně]
+        meta_en: [Positive amounts]
+      - code: "384"
+        kind: correction
+        name: Rechnungsberichtigung (opravná faktura)
+        name_en: Rechnungsberichtigung (corrected invoice)
+        desc: Oprava e-faktury musí být opět e-faktura „s příslušným typem faktury“; jiná forma nestačí (§ 31 Abs. 5 UStDV, Rn. 49). Musí konkrétně a jednoznačně odkazovat na původní fakturu (Rn. 57). Peppol povoluje 384 jen DE ↔ DE.
+        desc_en: A correction of an e-invoice must again be an e-invoice “using the corresponding invoice type”; any other form is not enough (§ 31(5) UStDV, Rn. 49). It must refer specifically and unambiguously to the original invoice (Rn. 57). Peppol allows 384 only DE ↔ DE.
+        ubl: Invoice
+        badges: [BT-25]
+        meta: [Mění částky i DPH, DE ↔ DE]
+        meta_en: [Changes amounts and VAT, DE ↔ DE]
+      - code: "389"
+        dir: left
+        name: Gutschrift (samofakturace, § 14 Abs. 2 Satz 5 UStG)
+        name_en: Gutschrift (self-billed invoice, § 14(2) sentence 5 UStG)
+        desc: Fakturu vystavuje odběratel po předchozí dohodě. Povinnost e-faktury platí stejně (Rn. 17). Pro hranici 800 000 € v roce 2027 rozhoduje obrat vystavitele, tj. odběratele (Rn. 64).
+        desc_en: Issued by the customer under a prior agreement. The e-invoice obligation applies the same way (Rn. 17). For the 800 000 € threshold in 2027 the issuer's, i.e. the customer's, turnover counts (Rn. 64).
+        ubl: Invoice
+        meta: [Self-Billing, opačný tok dokladu]
+        meta_en: [Self-billing, reverse document flow]
+  - title: Mimo seznam BR-DE-17 (projde Peppolem, XRechnung hlásí varování)
+    title_en: Outside the BR-DE-17 list (passes Peppol, XRechnung warns)
+    style: formal
+    flows:
+      - code: "386"
+        dashed: true
+        name: Anzahlungsrechnung (zálohová faktura)
+        name_en: Prepayment invoice
+        desc: Záloha s DPH před plněním. Konečná faktura ji musí odečíst (Rn. 47); to zatím nejde vyjádřit ve strukturované části, BMF proto doporučuje Restrechnung, případně příloha v e-faktuře do 31. 12. 2027 (Rn. 48).
+        desc_en: Advance with VAT before the supply. The final invoice must deduct it (Rn. 47); this cannot yet be expressed in the structured part, so the BMF recommends a Restrechnung, or an attachment in the e-invoice until 31 Dec 2027 (Rn. 48).
+        ubl: Invoice
+        badges: [{text: BR-DE-17 varování, text_en: BR-DE-17 warning, kind: info}]
+        meta: [Odpočet v konečné faktuře (BT-113)]
+        meta_en: [Deducted in the final invoice (BT-113)]
+      - code: "261"
+        kind: correction
+        dashed: true
+        dir: left
+        name: Gutschrift-Storno (samofakturovaný dobropis)
+        name_en: Self-billed credit note
+        desc: Oprava / storno samofakturace. Sumy kladně, odkaz BT-25. XRechnung kód nezná – v praxi často 381 nebo nová 389.
+        desc_en: Correction / cancellation of a self-billed invoice. Positive amounts, BT-25 reference. XRechnung does not list the code – in practice often 381 or a new 389.
+        ubl: CreditNote
+        badges: [BT-25, {text: BR-DE-17 varování, text_en: BR-DE-17 warning, kind: info}]
+        meta: [Self-Billing]
+notes:
+  - text: "**Harmonogram:** příjem e-faktur povinný od 1. 1. 2025, bez přechodného období (Rn. 62). Do konce 2026 smí kdokoli posílat papír, nebo jiný elektronický formát se souhlasem příjemce (Rn. 63). V roce 2027 ještě firmy s obratem za 2026 do 800 000 € (Rn. 64) a EDI se souhlasem příjemce (Rn. 65). Od 2028 jen e-faktura; EDI dál jen pokud z něj jdou údaje vytěžit bez ztráty jako z EN 16931 (Rn. 33–34)."
+    text_en: "**Timeline:** receiving e-invoices mandatory from 1 Jan 2025, no transition (Rn. 62). Until end of 2026 anyone may send paper, or another electronic format with the recipient's consent (Rn. 63). In 2027 still companies with 2026 turnover up to 800 000 € (Rn. 64) and EDI with consent (Rn. 65). From 2028 only e-invoices; EDI only if the data can be extracted without loss as from EN 16931 (Rn. 33–34)."
+  - text: "**Formáty:** XRechnung a ZUGFeRD od verze 2.0.1 kromě profilů MINIMUM a BASIC-WL (Rn. 25, 30). Čisté PDF je „sonstige Rechnung“. Odkaz (link) v e-faktuře povinné údaje nenahradí (Rn. 35)."
+    text_en: "**Formats:** XRechnung and ZUGFeRD from version 2.0.1 except the MINIMUM and BASIC-WL profiles (Rn. 25, 30). A plain PDF is an “other invoice”. A link in the e-invoice does not replace mandatory data (Rn. 35)."
+  - text: "**Výjimky z povinnosti:** Kleinbetragsrechnung do 250 € (§ 33 UStDV) a jízdenky (§ 34 UStDV) smí být vždy „sonstige Rechnung“ (Rn. 22); plnění osvobozená podle § 4 Nr. 8–29 UStG."
+    text_en: "**Exemptions:** small invoices up to 250 € (§ 33 UStDV) and tickets (§ 34 UStDV) may always be an “other invoice” (Rn. 22); supplies exempt under § 4 Nr. 8–29 UStG."
+  - text: "**Dauerrechnung (nájem apod.):** stačí jednou e-faktura za první období se smlouvou v příloze; novou je třeba až při změně povinných údajů, např. zvýšení nájmu (Rn. 45). Dauerrechnungen vystavené jako „sonstige Rechnung“ před 1. 1. 2027 se nemusí nahrazovat, dokud se údaje nemění (Rn. 46)."
+    text_en: "**Continuing invoices (rent etc.):** one e-invoice for the first period with the contract attached is enough; a new one only when mandatory data change, e.g. a rent increase (Rn. 45). Continuing invoices issued as “other invoice” before 1 Jan 2027 need not be replaced while the data stay the same (Rn. 46)."
+sources:
+  - "BMF-Schreiben vom 15. 10. 2024, III C 2 - S 7287-a/23/10001 :007 (Rn. 17, 22, 25, 30, 33–35, 45–51, 57, 62–65) – kopie na lstn.niedersachsen.de/download/214737"
+  - XRechnung 3.0.2 – pravidlo BR-DE-17 (povolené kódy BT-3)
+  - § 14 UStG, § 31 Abs. 5, § 33, § 34 UStDV
+  - Peppol BIS Billing 3.0 (326 a 384 jen DE ↔ DE)
